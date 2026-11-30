@@ -7,13 +7,18 @@ import { Landing } from "./features/shell/Landing";
 import { Footer } from "./features/shell/Footer";
 import { SummonPage } from "./features/summon/SummonPage";
 import { HuntPage } from "./features/hunt/HuntPage";
+import { AmbientFog } from "./features/haunting/AmbientFog";
+import { SoundToggle } from "./features/haunting/SoundToggle";
 
 const ScorecardPage = lazy(() => import("./features/scorecard/ScorecardPage").then((m) => ({ default: m.ScorecardPage })));
+const MapPage = lazy(() => import("./features/map/MapPage").then((m) => ({ default: m.MapPage })));
+const ImportDirectoryPage = lazy(() => import("./features/intake/ImportDirectoryPage").then((m) => ({ default: m.ImportDirectoryPage })));
 const LettersPage = lazy(() => import("./features/letters/LettersPage").then((m) => ({ default: m.LettersPage })));
 
 const NAV: { route: Route; label: string }[] = [
   { route: "summon", label: "Summon" },
   { route: "hunt", label: "Hunt" },
+  { route: "map", label: "Map" },
   { route: "scorecard", label: "Scorecard" },
   { route: "letters", label: "Letters" },
 ];
@@ -30,7 +35,9 @@ export default function App() {
     const titles: Record<Route, string> = {
       home: "Ghost Network Hunter",
       summon: "Summon · Ghost Network Hunter",
+      import: "Import a directory · Ghost Network Hunter",
       hunt: "Your hunt · Ghost Network Hunter",
+      map: "Haunted map · Ghost Network Hunter",
       scorecard: "Scorecard · Ghost Network Hunter",
       letters: "Letters · Ghost Network Hunter",
     };
@@ -42,6 +49,7 @@ export default function App() {
 
   return (
     <div className="scene relative min-h-dvh">
+      <AmbientFog />
       <a href="#main" className="sr-only z-50 rounded-sm bg-candle px-3 py-2 text-night focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
         Skip to content
       </a>
@@ -76,6 +84,7 @@ export default function App() {
               })}
             </ul>
           </nav>
+          <SoundToggle />
         </div>
       </header>
 
@@ -91,7 +100,9 @@ export default function App() {
             <Suspense fallback={<p className="text-smoke">Lighting the candles…</p>}>
               {route === "home" && <Landing />}
               {route === "summon" && <SummonPage />}
+              {route === "import" && <ImportDirectoryPage />}
               {route === "hunt" && <HuntPage />}
+              {route === "map" && <MapPage />}
               {route === "scorecard" && <ScorecardPage />}
               {route === "letters" && <LettersPage />}
             </Suspense>

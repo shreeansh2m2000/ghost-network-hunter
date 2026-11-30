@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
-export type Route = "home" | "summon" | "hunt" | "scorecard" | "letters";
-const ROUTES: Route[] = ["home", "summon", "hunt", "scorecard", "letters"];
+export type Route = "home" | "summon" | "import" | "hunt" | "map" | "scorecard" | "letters";
+const ROUTES: Route[] = ["home", "summon", "import", "hunt", "map", "scorecard", "letters"];
 
 function read(): Route {
   const h = window.location.hash.replace(/^#\/?/, "").split("?")[0] ?? "";

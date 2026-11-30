@@ -9,6 +9,11 @@ import { useStore } from "../../lib/store";
 import { Button, LinkButton } from "../../components/ui/Button";
 import { PageTitle, Sheet } from "../../components/ui/Sheet";
 import { CandleIcon } from "../../components/ui/icons";
+import { DEVELOP_MS, developDelay } from "../../domain/haunting/moments";
+
+// A darkroom print: sepia and soft at first, then it sharpens into the real listing.
+const UNDEVELOPED = { opacity: 0.45, filter: "sepia(0.9) contrast(0.7) brightness(0.85) blur(1.5px)" };
+const DEVELOPED = { opacity: 1, filter: "sepia(0) contrast(1) brightness(1) blur(0px)", transitionEnd: { filter: "none" } };
 
 const STATES = [...US_STATES].sort();
 
@@ -53,6 +58,13 @@ export function SummonPage() {
       <PageTitle id="summon-title" kicker="Step one · Summon" title="Find clinicians to check">
         Search the official federal NPI Registry. Pick the listings your insurance directory shows, then add them to your hunt.
       </PageTitle>
+
+      <div className="no-print -mt-2 mb-6 flex flex-wrap items-center gap-3 text-sm text-smoke">
+        <LinkButton href="#/import" variant="candle">
+          Import from a directory screenshot
+        </LinkButton>
+        <span>Have a screenshot of your plan's directory? The spirits can read it for you.</span>
+      </div>
 
       <Sheet className="ledger-rule">
         <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-6" aria-describedby={formError ? "form-error" : undefined}>
@@ -168,9 +180,9 @@ function ResultCard({ p, index }: { p: Provider; index: number }) {
   const reduce = useReducedMotion();
   return (
     <motion.li
-      initial={reduce ? false : { opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, delay: reduce ? 0 : Math.min(index, 8) * 0.03 }}
+      initial={reduce ? false : UNDEVELOPED}
+      animate={DEVELOPED}
+      transition={{ duration: reduce ? 0 : DEVELOP_MS / 1000, ease: "easeOut", delay: reduce ? 0 : developDelay(index) / 1000 }}
       className="sheet flex flex-col p-5"
     >
       <ProviderSummary p={p} />
