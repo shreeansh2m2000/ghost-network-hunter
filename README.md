@@ -17,10 +17,12 @@ Kiroween 2026 · **Costume Contest** · MIT licensed · No account needed
 ## ⏱️ Judges: the 60-second tour
 
 1. Open **[the live app](https://ghost-network-hunter.vercel.app)** and click **Try the sample hunt**. It loads fictional clinicians with a week of logged calls.
-2. **Hunt:** each card wears its "costume": a faded spirit photo for a **Ghost**, a mist band for a **Phantom**, a crimson mask outline for an **Imposter**. Click **Log a call** on any card and watch its status change.
+2. **Hunt:** click **Log a call → Disconnected** on any card and watch it *give up the ghost*. Each card wears its "costume": a faded spirit photo for a **Ghost**, a mist band for a **Phantom**, a crimson mask outline for an **Imposter**. Click **Log a call** on any card and watch its status change.
 3. **Scorecard:** a haunted house with one lit window per reachable clinician, and the plan's ghost rate compared with a U.S. Senate study.
 4. **Letters:** pick **State complaint** to see every timestamped call turned into a ready-to-send complaint. Switch the plan type to **Medicare Advantage** and the legal citations change, because the law is different.
-5. **Summon (optional):** search the real federal NPI Registry, for example *Psychologist · CO · Denver*. Or tick **Demo mode** to search offline.
+5. **Map:** open **Map** to see where the ghosts gather.
+6. **Import (optional):** Summon → **Import from a directory screenshot** → tick **Demo mode** → **Use the sample image**. The spirits read a fictional directory and match it to real NPI records.
+7. **Summon (optional):** search the real federal NPI Registry, for example *Psychologist · CO · Denver*. Or tick **Demo mode** to search offline.
 
 ---
 
@@ -44,6 +46,8 @@ Zocdoc, Psychology Today and insurer portals all draw on the same stale data. **
 | 🕯️ **Summon** | Search real clinicians in the federal **NPPES NPI Registry**, using mental-health presets (psychiatrist, psychologist, clinical social worker, counselor, marriage & family therapist, psychiatric nurse practitioner). |
 | 👻 **Hunt** | Call each listing and tap what happened. Every attempt is timestamped. Each listing's status is **derived from the evidence**, never set by hand. |
 | 🏚️ **Scorecard** | A haunted house with one lit window per reachable clinician. Your plan's **ghost rate** $\rho$, compared with the Senate study. Copy or print it. |
+| 📸 **Spirit reading** (AI) | **Scan your insurance card** to fill in your plan automatically, or **import a screenshot of your plan's directory**. NVIDIA's vision model reads every listing, and the app matches each one to the NPI Registry. You opt in first, the image isn't stored, and it runs server-side only. |
+| 🗺️ **Haunted map** | Every listing on a night cartographer's map, wearing its costume: candles where help is real, fading spirits where it isn't. Sort by distance from your ZIP. |
 | 📜 **Letters** | Network-status request, in-network pricing claim, state complaint, or an evidence complaint. Which ones you get depends on your plan type. Copy, download or print. |
 
 <table>
@@ -62,6 +66,9 @@ Zocdoc, Psychology Today and insurer portals all draw on the same stale data. **
 <tr>
 <td><b>The letters:</b> your call log becomes timestamped evidence.</td>
 <td><b>Mobile-first:</b> you'll usually be hunting from your phone.</td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/screenshots/map.png" alt="Haunted map with themed markers"><br><b>The haunted map:</b> candles where help is real, spirits where it isn't.</td>
 </tr>
 </table>
 
@@ -105,7 +112,7 @@ Design rules:
 
 ## 🧪 Quality
 
-- **32 unit and property-based tests** (Vitest + [fast-check](https://fast-check.dev)). Selected properties:
+- **219 unit and property-based tests** (Vitest + [fast-check](https://fast-check.dev)). Selected properties:
 
   | Property | Guarantees |
   |---|---|
@@ -118,7 +125,7 @@ Design rules:
   | Every logged call's timestamp appears in the complaint | No lost evidence |
   | Export → import round-trips exactly | Your data is safe |
 
-- **16 Playwright end-to-end tests** (desktop + mobile), including **axe-core WCAG 2.2 AA scans** of every page. Result: **0 serious or critical violations**.
+- **22 Playwright end-to-end tests** (desktop + mobile), including **axe-core WCAG 2.2 AA scans** of every page, the map, and the demo directory import. Result: **0 serious or critical violations**.
 - TypeScript strict mode, with `noUncheckedIndexedAccess`.
 
 ## 🎃 Built with Kiro
@@ -128,10 +135,13 @@ The [`.kiro/`](.kiro) directory holds the project's full Kiro setup.
 | Kiro feature | In this repo |
 |---|---|
 | **Steering** ([`.kiro/steering`](.kiro/steering)) | `product`, `tech`, `structure` (always included); `design-system` and `accessibility` (included for `*.tsx`/`*.css`); `legal-and-letters` (included for letter code only, pinning the allowed statutory facts) |
-| **Spec-driven development** ([`.kiro/specs`](.kiro/specs)) | 4 specs: `summon-provider-search`, `hunt-log-and-scorecard`, `exorcism-letters`, `haunted-shell-ui`. Each has EARS-style requirements, a design with numbered **correctness properties**, and a task list traced back to the requirements. |
+| **Spec-driven development** ([`.kiro/specs`](.kiro/specs)) | 8 specs: `summon-provider-search`, `hunt-log-and-scorecard`, `exorcism-letters`, `haunted-shell-ui`, `ghost-network-mcp`, `haunting-moments`, `vision-intake`, `haunted-map`. Each has EARS-style requirements, a design with numbered **correctness properties**, and a task list traced back to the requirements. |
 | **Property-based testing** | Every correctness property in the design docs is a fast-check test in `src/domain/**/*.test.ts` |
 | **Agent hooks** ([`.kiro/hooks`](.kiro/hooks)) | Property tests on domain edits, proxy tests on API edits, typecheck + tests after each spec task, build on stop, a **legal-accuracy guardian** for letter files, a **costume & accessibility reviewer** for components, and a `PreToolUse` guard that blocks writes to private files |
 | **Skills** ([`.kiro/skills`](.kiro/skills)) | Web design guidelines and React best-practice skills |
+| **Custom agents** ([`.kiro/agents`](.kiro/agents)) | A crew: `hunt-lead` orchestrates `builder`, `test-warden`, `legal-guardian` and `costume-critic` as sub-agents, with review loops (`NEEDS_CHANGES`), scoped permissions, and deny rules for push, deploy and destructive commands |
+| **MCP** ([`mcp/ghost-network`](mcp/ghost-network), [`.kiro/settings/mcp.json`](.kiro/settings/mcp.json)) | Our own MCP server gives any agent the app's abilities: `search_providers`, `get_provider`, `derive_status`, `ghost_rate`, `next_business_day` and `draft_letter` (scope-enforced), plus the `ghost-network://legal-facts` resource. The Kiro agent crew built it from its spec. |
+| **Kiro Crew app** ([`kiro-crew/ghost-hunter`](kiro-crew/ghost-hunter)) | Packages a hunt-companion agent, a follow-up scheduler, two skills, the bundled MCP server, and an opt-in weekday "who to call today" cron |
 | **Powers** | context7, design-system-scaffold, browserstack, figma, netlify-deployment, image-utils, markdownlint |
 
 ## 🛠️ Run it locally
@@ -146,18 +156,23 @@ npm run build      # production build
 
 Requires Node 20+. Deploys to Vercel with no config: a Vite static build plus the `api/npi.ts` serverless function.
 
-**Stack:** Vite · React 19 · TypeScript · Tailwind CSS v4 · Framer Motion · Zustand · Vitest · fast-check · Playwright · axe-core · Vercel Functions
+**Stack:** Vite · React 19 · TypeScript · Tailwind CSS v4 · Framer Motion · Zustand · MapLibre GL · Vitest · fast-check · Playwright · axe-core · Vercel Functions · MCP SDK · NVIDIA Nemotron vision · US Census Geocoder · NPPES NPI Registry
 
 ```
 src/domain/      pure, deterministic logic (status, scorecard, business days, letters): property-tested
 src/features/    summon · hunt · scorecard · letters · shell
 src/lib/         store (Zustand + localStorage), NPI client, router, sample hunt
 api/npi.ts       whitelisting, non-logging proxy to the NPPES NPI Registry
+api/extract.ts   NVIDIA vision (server-side key, consent, rate limit, zod-validated output)
+api/geocode.ts   US Census batch geocoder proxy
+mcp/             ghost-network MCP server
+kiro-crew/       Kiro Crew app
 .kiro/           steering · specs · hooks · skills
 ```
 
 ## 🔮 What's next
 
+- Re-geocode button for unmatched addresses
 - Calendar (`.ics`) reminders for follow-up calls and reply deadlines
 - Spanish translation
 - Opt-in, anonymous, aggregated ghost-rate maps by plan
