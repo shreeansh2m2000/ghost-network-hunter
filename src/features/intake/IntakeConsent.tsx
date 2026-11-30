@@ -3,7 +3,7 @@ import { ShieldCheck } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { useIntakeStore } from "./intake-store";
 
-export const CONSENT_TEXT = "This image is sent to NVIDIA's AI service to read it. It isn't stored.";
+export const CONSENT_TEXT = "This image is sent to an external AI vision service to read it. It isn't stored.";
 
 /** The opt-in step. Nothing is sent until the user ticks the box and continues. */
 export function IntakeConsent({ demo, onCancel }: { demo: boolean; onCancel?: () => void }) {
@@ -25,7 +25,7 @@ export function IntakeConsent({ demo, onCancel }: { demo: boolean; onCancel?: ()
       </ul>
       <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-ink">
         <input type="checkbox" className="size-5 accent-ink" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-        I understand, and I agree to send my image to NVIDIA's AI service.
+        I understand, and I agree to send my image to an external AI vision service.
       </label>
       <div className="flex flex-wrap gap-3">
         <Button disabled={!agreed} onClick={() => setConsented(true)}>

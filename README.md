@@ -46,7 +46,7 @@ Zocdoc, Psychology Today and insurer portals all draw on the same stale data. **
 | 🕯️ **Summon** | Search real clinicians in the federal **NPPES NPI Registry**, using mental-health presets (psychiatrist, psychologist, clinical social worker, counselor, marriage & family therapist, psychiatric nurse practitioner). |
 | 👻 **Hunt** | Call each listing and tap what happened. Every attempt is timestamped. Each listing's status is **derived from the evidence**, never set by hand. |
 | 🏚️ **Scorecard** | A haunted house with one lit window per reachable clinician. Your plan's **ghost rate** $\rho$, compared with the Senate study. Copy or print it. |
-| 📸 **Spirit reading** (AI) | **Scan your insurance card** to fill in your plan automatically, or **import a screenshot of your plan's directory**. NVIDIA's vision model reads every listing, and the app matches each one to the NPI Registry. You opt in first, the image isn't stored, and it runs server-side only. |
+| 📸 **Spirit reading** (AI) | **Scan your insurance card** to fill in your plan automatically, or **import a screenshot of your plan's directory**. An AI vision model reads every listing, and the app matches each one to the NPI Registry. You opt in first, the image isn't stored, and it runs server-side only. |
 | 🗺️ **Haunted map** | Every listing on a night cartographer's map, wearing its costume: candles where help is real, fading spirits where it isn't. Sort by distance from your ZIP. |
 | 📜 **Letters** | Network-status request, in-network pricing claim, state complaint, or an evidence complaint. Which ones you get depends on your plan type. Copy, download or print. |
 
@@ -156,14 +156,14 @@ npm run build      # production build
 
 Requires Node 20+. Deploys to Vercel with no config: a Vite static build plus the `api/npi.ts` serverless function.
 
-**Stack:** Vite · React 19 · TypeScript · Tailwind CSS v4 · Framer Motion · Zustand · MapLibre GL · Vitest · fast-check · Playwright · axe-core · Vercel Functions · MCP SDK · NVIDIA Nemotron vision · US Census Geocoder · NPPES NPI Registry
+**Stack:** Vite · React 19 · TypeScript · Tailwind CSS v4 · Framer Motion · Zustand · MapLibre GL · Vitest · fast-check · Playwright · axe-core · Vercel Functions · MCP SDK · AI vision model (server-side) · US Census Geocoder · NPPES NPI Registry
 
 ```
 src/domain/      pure, deterministic logic (status, scorecard, business days, letters): property-tested
 src/features/    summon · hunt · scorecard · letters · shell
 src/lib/         store (Zustand + localStorage), NPI client, router, sample hunt
 api/npi.ts       whitelisting, non-logging proxy to the NPPES NPI Registry
-api/extract.ts   NVIDIA vision (server-side key, consent, rate limit, zod-validated output)
+api/extract.ts   AI vision model (server-side key, consent, rate limit, zod-validated output)
 api/geocode.ts   US Census batch geocoder proxy
 mcp/             ghost-network MCP server
 kiro-crew/       Kiro Crew app

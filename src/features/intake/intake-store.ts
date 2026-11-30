@@ -3,7 +3,7 @@
 import { create } from "zustand";
 
 type IntakeState = {
-  /** The user explicitly agreed, this session, to send images to NVIDIA's AI service. */
+  /** The user explicitly agreed, this session, to send images to the external AI vision service. */
   consented: boolean;
   setConsented: (v: boolean) => void;
 };

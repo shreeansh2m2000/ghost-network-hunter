@@ -75,7 +75,7 @@ export function ImportDirectoryPage() {
           />
         ) : phase.kind === "reading" ? (
           <SpiritReading
-            label={demo ? "Reading the sample directory on your device." : "NVIDIA's AI is reading your screenshots. This can take up to 25 seconds."}
+            label={demo ? "Reading the sample directory on your device." : "The AI vision service is reading your screenshots. This can take up to 25 seconds."}
             preview={phase.previews[0]}
             onCancel={reset}
           />

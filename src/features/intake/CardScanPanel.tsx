@@ -82,7 +82,7 @@ export function CardScanPanel({ onClose }: { onClose: () => void }) {
           sampleLabel="Use the sample card"
         />
       ) : phase.kind === "reading" ? (
-        <SpiritReading label={demo ? "Reading the sample card on your device." : "NVIDIA's AI is reading your card. This usually takes 5 to 20 seconds."} preview={phase.preview} onCancel={cancel} />
+        <SpiritReading label={demo ? "Reading the sample card on your device." : "The AI vision service is reading your card. This usually takes 5 to 20 seconds."} preview={phase.preview} onCancel={cancel} />
       ) : phase.kind === "review" ? (
         <CardReview card={phase.card} preview={phase.preview} onDone={() => setPhase({ kind: "saved" })} onRetry={() => setPhase({ kind: "pick" })} />
       ) : phase.kind === "saved" ? (
