@@ -23,7 +23,7 @@ function npiDevProxy(): Plugin {
 export default defineConfig({
   plugins: [react(), tailwindcss(), npiDevProxy()],
   test: {
-    include: ["src/**/*.test.{ts,tsx}", "api/**/*.test.ts"],
+    include: ["src/**/*.test.{ts,tsx}", "api/**/*.test.ts", "mcp/**/*.test.ts"],
     environment: "node",
   },
 });

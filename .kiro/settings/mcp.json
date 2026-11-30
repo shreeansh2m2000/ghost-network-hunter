@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "ghost-network": {
+      "command": "npx",
+      "args": ["tsx", "mcp/ghost-network/index.ts"],
+      "disabled": false,
+      "autoApprove": ["search_providers", "get_provider", "derive_status", "ghost_rate", "next_business_day", "draft_letter"]
+    }
+  }
+}
