@@ -172,13 +172,33 @@ The [`.kiro/`](.kiro) directory holds the project's full Kiro setup.
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173 (the dev server also serves /api/npi)
+npm run dev        # http://localhost:5173 (the dev server also serves the /api/* functions)
 npm test           # unit + property-based tests
 npm run e2e        # Playwright e2e + axe accessibility scans
 npm run build      # production build
+npm run mcp        # start the ghost-network MCP server on stdio
+npm run build:crew # rebuild the Kiro Crew app's bundled MCP server
 ```
 
-Requires Node 20+. Deploys to Vercel with no config: a Vite static build plus the `api/npi.ts` serverless function.
+Requires Node 20+. It deploys to Vercel with no config: a Vite static build plus the serverless functions in `api/`.
+
+### Configuration
+| Feature | Needs a key? |
+|---|---|
+| NPI Registry search, Census geocoding, OpenStreetMap geocoding, map tiles | **No.** Free public services |
+| Card scan and directory-screenshot import | An AI vision API key: copy `.env.example` to `.env.local` and fill it in (or set it as a Vercel environment variable). **Without a key, both features still work in Demo mode** with fictional sample images |
+
+No other secrets. Everything else runs on the device.
+
+### Use the MCP server in Kiro
+The ghost-network server is registered in [`.kiro/settings/mcp.json`](.kiro/settings/mcp.json). Open this repo in Kiro (IDE or CLI) and it appears in `/mcp`, or in `kiro-cli mcp list`. The tools are `search_providers`, `get_provider`, `derive_status`, `ghost_rate`, `next_business_day` and `draft_letter`.
+
+### Install the Kiro Crew app
+With Kiro Crew running:
+1. Run `kirocrew app install <path-to-repo>/kiro-crew/ghost-hunter`.
+2. Enable it from **Apps** in the Kiro Crew dashboard, which asks you to trust it.
+
+See [`kiro-crew/ghost-hunter/README.md`](kiro-crew/ghost-hunter/README.md).
 
 **Stack:** Vite · React 19 · TypeScript · Tailwind CSS v4 · Framer Motion · Zustand · MapLibre GL · Vitest · fast-check · Playwright · axe-core · Vercel Functions · MCP SDK · AI vision model (server-side) · US Census Geocoder · NPPES NPI Registry
 
