@@ -14,6 +14,30 @@ Kiroween 2026 · **Costume Contest** · MIT licensed · No account needed
 
 ---
 
+## 🏆 Hackathon category: Costume Contest
+
+> *"Build any app but show us a haunting user interface that's polished and unforgettable. Bring in spooky design elements that enhance your app's function."*
+
+**Ghost Network Hunter is entered in the Costume Contest.** Its costume isn't decoration: every spooky element carries information.
+
+| Spooky element | What it tells you |
+|---|---|
+| 👻 A card **fades into a spirit photograph** | That listing is a **Ghost**: a dead number, or no answer across several days |
+| 🌫️ **Mist** rolls across a card | A **Phantom**: real, but not accepting new patients |
+| 🎭 A crimson **mask** slides on | An **Imposter**: listed as in-network, but isn't |
+| 🕯️ A **candle lights** | **Alive**: a clinician you can actually reach |
+| 🏚️ The **haunted house's lit windows** | Your reachable clinicians; the dark windows are the ghost rate |
+| 🗺️ The **night cartographer's map** | Where real help is, and where the ghosts gather |
+| 🔏 A **wax seal** stamps the letter | Your evidence is sealed and ready to send |
+
+The haunting stays **calm and accessible** for anxious users:
+- WCAG 2.2 AA;
+- every effect switches off under `prefers-reduced-motion`;
+- status is never shown by colour or effect alone;
+- controls are never covered by an effect.
+
+---
+
 ## ⏱️ Judges: the 60-second tour
 
 1. Open **[the live app](https://ghost-network-hunter.vercel.app)** and click **Try the sample hunt**. It loads fictional clinicians with a week of logged calls.
