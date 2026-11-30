@@ -1,0 +1,35 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Property tests on domain change",
+      "description": "Every edit to pure domain logic re-runs the Vitest + fast-check suite for src/domain, so correctness properties are re-checked immediately.",
+      "trigger": "PostFileSave",
+      "matcher": "src[\\\\/]domain[\\\\/].*\\.ts$",
+      "action": { "type": "command", "command": "npx vitest run src/domain --reporter=dot" },
+      "timeout": 120
+    },
+    {
+      "name": "Proxy tests on API change",
+      "description": "Re-runs the NPI proxy tests whenever api/ changes (whitelist, timeout, error shape).",
+      "trigger": "PostFileSave",
+      "matcher": "api[\\\\/].*\\.ts$",
+      "action": { "type": "command", "command": "npx vitest run api --reporter=dot" },
+      "timeout": 120
+    },
+    {
+      "name": "Typecheck after spec task",
+      "description": "After each spec task completes, typecheck and run the full unit suite before moving on.",
+      "trigger": "PostTaskExecution",
+      "action": { "type": "command", "command": "npm run lint && npm run test" },
+      "timeout": 300
+    },
+    {
+      "name": "Final gate on stop",
+      "description": "When the agent finishes a turn, build the app so nothing broken is left behind.",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "npm run build" },
+      "timeout": 300
+    }
+  ]
+}

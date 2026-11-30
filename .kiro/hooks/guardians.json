@@ -1,0 +1,33 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Legal accuracy guardian",
+      "description": "Letters are where a hallucination could hurt a real patient. Any change to letter code is re-checked against the legal steering file.",
+      "trigger": "PostFileSave",
+      "matcher": "(domain|features)[\\\\/]letters[\\\\/]",
+      "action": {
+        "type": "agent",
+        "prompt": "A letters file just changed. Re-read .kiro/steering/legal-and-letters.md and the changed file. Verify: (1) only the listed statutory facts, citations and phone numbers appear; (2) no 42 U.S.C. 300gg-115 citation can reach Medicare Advantage or Medicaid users; (3) builders return 'ERROR:' strings instead of blank slots; (4) the disclaimer is rendered before copy/download in the UI. Fix any violation and report what you checked."
+      }
+    },
+    {
+      "name": "Costume and accessibility review",
+      "description": "Costume Contest rule: spooky effects must carry meaning and stay accessible. Reviews every changed component.",
+      "trigger": "PostFileSave",
+      "matcher": "src[\\\\/].*\\.tsx$",
+      "action": {
+        "type": "agent",
+        "prompt": "A component changed. Review it against .kiro/steering/accessibility.md and .kiro/steering/design-system.md: status never conveyed by colour/effect alone (text label present), keyboard + visible focus, aria labels for decorative spooky SVGs (aria-hidden) vs meaningful ones, Framer Motion gated by useReducedMotion, AA contrast using the palette tokens, clinical buttons use literal verbs. Fix issues directly."
+      }
+    },
+    {
+      "name": "Protect private notes and secrets",
+      "description": "Blocks the agent from writing to git-ignored private planning notes or env files.",
+      "trigger": "PreToolUse",
+      "matcher": "write",
+      "action": { "type": "command", "command": "node scripts/hooks/guard-paths.mjs" },
+      "timeout": 10
+    }
+  ]
+}
