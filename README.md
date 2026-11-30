@@ -4,11 +4,13 @@
 
 ### Find out which listings in your insurance directory are real.
 
-**[▶ Try it live: ghost-network-hunter.vercel.app](https://ghost-network-hunter.vercel.app)**
+**[▶ Try it live](https://ghost-network-hunter.vercel.app)** · **[🎬 Watch the 3-minute demo](https://youtu.be/eGEs0KCCaM0)** · **[⚡ One-click demo with sample data](https://ghost-network-hunter.vercel.app/#/hunt?demo=1)**
 
 Kiroween 2026 · **Costume Contest** · MIT licensed · No account needed
 
-![Ghost Network Hunter home page](docs/screenshots/home.png)
+[![Watch the Ghost Network Hunter demo on YouTube](docs/video-thumbnail.png)](https://youtu.be/eGEs0KCCaM0)
+
+*▶ Click to watch the demo on YouTube (2:50)*
 
 </div>
 
@@ -40,7 +42,7 @@ The haunting stays **calm and accessible** for anxious users:
 
 ## ⏱️ Judges: the 60-second tour
 
-1. Open **[the live app](https://ghost-network-hunter.vercel.app)** and click **Try the sample hunt**. It loads fictional clinicians with a week of logged calls.
+1. Open the **[one-click demo](https://ghost-network-hunter.vercel.app/#/hunt?demo=1)**, or press **Demo** in the nav on any page. It loads fictional clinicians with a week of logged calls; **Exit demo** brings your own data back. Other regions: [India](https://ghost-network-hunter.vercel.app/#/hunt?demo=1&region=IN) · [Canada](https://ghost-network-hunter.vercel.app/#/hunt?demo=1&region=CA) · [Singapore](https://ghost-network-hunter.vercel.app/#/hunt?demo=1&region=SG).
 2. **Hunt:** click **Log a call → Disconnected** on any card and watch it *give up the ghost*. Each card wears its "costume": a faded spirit photo for a **Ghost**, a mist band for a **Phantom**, a crimson mask outline for an **Imposter**. Click **Log a call** on any card and watch its status change.
 3. **Scorecard:** a haunted house with one lit window per reachable clinician, and the plan's ghost rate compared with a U.S. Senate study.
 4. **Letters:** pick **State complaint** to see every timestamped call turned into a ready-to-send complaint. Switch the plan type to **Medicare Advantage** and the legal citations change, because the law is different.
@@ -95,6 +97,18 @@ Zocdoc, Psychology Today and insurer portals all draw on the same stale data. **
 <td colspan="2"><img src="docs/screenshots/map.png" alt="Haunted map with themed markers"><br><b>The haunted map:</b> candles where help is real, spirits where it isn't.</td>
 </tr>
 </table>
+
+## 🌍 Works where you are
+
+| Region | Find providers | Letters |
+|---|---|---|
+| 🇺🇸 **United States** (default) | Live federal NPI Registry | No Surprises Act letters, only for the plans the law covers |
+| 🇮🇳 **India** | Manual entry or directory screenshot | Insurer grievance, Insurance Ombudsman / Bima Bharosa, mental-health parity (Mental Healthcare Act 2017) |
+| 🇨🇦 **Canada** | Manual entry or screenshot (EAP / counselling lists) | Insurer complaint, then OLHI (insured plans only), plus an access request |
+| 🇸🇬 **Singapore** | Manual entry or screenshot (panel lists) | Insurer complaint, then FIDReC, plus an access request |
+| 🌍 **Any other country** | Manual entry or screenshot | Generic complaint and escalation letters with your evidence |
+
+Every legal fact lives in a per-region facts file and is marked *verified* (with its official source) or *pending*. **Letters render only verified facts**, and a property test checks it. The app may *suggest* your region from your time zone, but it never switches by itself, and nothing is sent anywhere.
 
 ## 🎭 The costume *is* the interface
 
