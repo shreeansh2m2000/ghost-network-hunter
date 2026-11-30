@@ -1,0 +1,60 @@
+/* Haunted map: marker costumes on the night chart. Loaded with the map, never in the main stylesheet. */
+
+.haunted-map .maplibregl-canvas {
+  /* A faint sepia cast over the tiles: an old chart by candlelight. */
+  filter: sepia(0.25) saturate(0.9);
+}
+
+.haunted-map .maplibregl-ctrl-group {
+  background: rgb(20 17 15 / 0.9);
+  border: 1px solid rgb(232 224 208 / 0.25);
+  border-radius: 2px;
+  box-shadow: none;
+}
+.haunted-map .maplibregl-ctrl-group button {
+  width: 44px;
+  height: 44px;
+}
+.haunted-map .maplibregl-ctrl-group button + button {
+  border-top-color: rgb(232 224 208 / 0.2);
+}
+.haunted-map .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(0.92) sepia(0.3);
+}
+.haunted-map .maplibregl-ctrl-top-right {
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+.map-marker {
+  background: transparent;
+  transition: filter 0.1s;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.85));
+}
+.map-marker:hover,
+.map-marker.is-open {
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.85)) drop-shadow(0 0 6px rgb(232 224 208 / 0.55));
+}
+/* Ghosts fade, like the spirit-photograph card. */
+.map-marker-ghost {
+  opacity: 0.88;
+}
+/* The lit candle glows warm. */
+.map-marker-alive {
+  filter: drop-shadow(0 0 7px rgb(233 184 114 / 0.75)) drop-shadow(0 2px 3px rgb(0 0 0 / 0.85));
+}
+.map-marker:focus-visible,
+.map-cluster:focus-visible {
+  outline: 3px solid var(--color-ghostlight);
+  outline-offset: 2px;
+}
+
+.map-cluster {
+  box-shadow:
+    0 0 0 3px rgb(20 17 15 / 0.6),
+    0 6px 18px -4px rgb(0 0 0 / 0.9);
+  transition: border-color 0.1s;
+}
+.map-cluster:hover {
+  border-color: var(--color-parchment);
+}

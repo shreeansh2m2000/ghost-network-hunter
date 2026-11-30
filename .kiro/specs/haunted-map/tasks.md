@@ -1,0 +1,25 @@
+# Tasks: Haunted map
+
+- [x] 1. Domain: Census CSV
+  - [x] 1.1 `csvField`, `buildCsvLine`, `parseCsvLine`, `buildCensusCsv`, plus round-trip property tests. _Req 2.1, Properties 1–2_
+  - [x] 1.2 `parseCensusCsv` and `parseZctaJson`, plus a totality property test and the verified Denver example. _Req 2.2–2.3, Property 3_
+  - [x] 1.3 `validateGeocodeBody`, plus a property test. _Req 1.2–1.4, Property 9_
+- [x] 2. Domain: geometry
+  - [x] 2.1 `haversineKm` and `kmToMiles`, plus metric property tests. _Req 5.1, Property 4_
+  - [x] 2.2 `sortByDistance`, `chunk`, `addressKey`, plus property tests. _Req 5.3, 6.1, Properties 7–8_
+- [x] 3. Domain: markers and clusters
+  - [x] 3.1 `markerKindFor`, labels and glyphs, plus a totality property test. _Req 3.4, Property 5_
+  - [x] 3.2 `clusterPoints`, `clusterTally`, `tallyLabel`, plus conservation property tests. _Req 4.3, Property 6_
+- [x] 4. Domain: `nightCartographer` restyle, plus a property test. _Req 3.2, Property 10_
+- [x] 5. API proxy `api/geocode.ts`: validation, multipart batch, ZIP centroid, 15 s timeout, no logging, `no-store`. _Req 1_
+  - [x] 5.1 `api/geocode.test.ts` with a mocked fetch. _Req 1.1–1.8_
+  - [x] 5.2 Vite dev middleware for `/api/geocode`, and one live geocode through it. _Req 1.1_
+- [x] 6. Fixtures: Census-matched coordinates for the fictional sample addresses, and demo ZIP centroids. _Req 6.2–6.3_
+- [x] 7. Client: persisted coordinate store keyed by NPI, geocode client, `useCoordinates` hook with demo and fixture branches. _Req 6_
+- [x] 8. Map engine: lazy MapLibre import, OpenFreeMap dark style restyled, attribution, offline fallback style, no-WebGL message. _Req 3.1–3.3, 3.5–3.6_
+- [x] 9. Themed SVG markers (ghost, phantom, imposter, alive, keyhole). _Req 3.4_
+- [x] 10. Marker overlay: focusable buttons named "Name, Status", clusters with tallies, popup with focus management and a hunt-card link, viewport culling, reduced motion. _Req 4.1–4.3, 4.6–4.7_
+- [x] 11. Legend, always-on text list, screen-reader note. _Req 4.4–4.5, 6.4_
+- [x] 12. Distance from my ZIP (proxy or demo centroids) and opt-in device location that never leaves the device. _Req 5_
+- [x] 13. `HauntedMap` and `MapPage` exports, lazy-loadable; mount instructions for `#/map` and the Hunt page toggle. _Req 3.1_
+- [x] 14. Verify: `npm test`, `npm run lint`, `npm run e2e`, bundle size before and after, Playwright screenshot review. _All_
