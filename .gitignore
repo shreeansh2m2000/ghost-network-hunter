@@ -12,3 +12,5 @@ test-results/
 
 # Private planning, chat notes, submission drafts (never commit)
 .private/
+
+.vercel
