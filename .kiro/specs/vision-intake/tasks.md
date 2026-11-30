@@ -1,0 +1,32 @@
+# Tasks: Vision intake
+
+- [x] 1. Domain: model output parsing
+  - [x] 1.1 `parseModelJson`, `extractJsonText`, `repairJson` (fences, think blocks, prose, trailing commas, smart quotes, cut-off tail). _Req 4.3_
+  - [x] 1.2 Property tests: never throws; round-trips wrapped JSON. _Property 1_
+- [x] 2. Domain: plan-type normalisation
+  - [x] 2.1 `normalisePlanType` with ordered rules (Original Medicare, MA, Medicaid, marketplace, employer, metal tiers). _Req 5.2_
+  - [x] 2.2 Example table and property tests: closure, fixed point, case-insensitivity. _Property 2_
+- [x] 3. Domain: schemas
+  - [x] 3.1 zod `CardSchema` / `ClinicianSchema`, `validateCard`, `validateDirectory` (cap 60), `normaliseState`, `tidyPhone`. _Req 4.4, 6.1_
+  - [x] 3.2 Property tests: validation bounds. _Property 6_
+- [x] 4. Domain: name matching
+  - [x] 4.1 `nameTokens`, `normaliseName`, `nameMatchScore`, `lastNameOf`. _Req 7.1, 7.2_
+  - [x] 4.2 `matchClinicianToProviders` (75/15/10 weighting, 0.5 threshold), `confidenceLabel`. _Req 7.3, 6.3_
+  - [x] 4.3 Property tests: symmetric, in range, exactly 1 iff identical normalised; ranking invariants. _Properties 3–4_
+- [x] 5. Domain: images
+  - [x] 5.1 `imageBudget`, `nextEncodeAttempt`, `checkDataUrl` (type, magic bytes, ≤ 4 MB). _Req 2.2, 2.3, 3.3_
+  - [x] 5.2 Property tests: budget invariants and totality. _Property 5_
+- [x] 6. Prompts with JSON-only output, injection resistance and the no-identifiers rule. _Req 4.1, 4.2_
+- [x] 7. API `api/extract.ts`
+  - [x] 7.1 `extract()` with key check, per-IP token bucket, input limits, 25 s timeout, structured errors, no logging, no-store. _Req 1, 2_
+  - [x] 7.2 Vercel handler (POST only, IP from `x-forwarded-for`). _Req 1.8, 2.4_
+  - [x] 7.3 `api/extract.test.ts` with mocked fetch: success, repair, bad output, oversize, wrong mime, too many, rate limit, timeout, upstream errors, missing key, no logs, key never in a response. _Req 1, 2, 4_
+- [x] 8. Dev middleware for `/api/extract` in `vite.config.ts` (`loadEnv`, key stays server-side). _Req 1.3_
+- [x] 9. Live check: inline data URLs accepted (up to 2.3 MB tested); sample card and directory extracted through the dev middleware; injection card resisted. _Req 1.1, 4.2_
+- [x] 10. Client: `extract-client.ts` (demo branch with fixtures), `downscale.ts` (canvas JPEG, EXIF stripped), session-only `intake-store.ts`. _Req 3.1, 3.3, 8.1_
+- [x] 11. UI: `IntakeConsent`, `ImagePicker` (camera and file), `SpiritReading` (role=status, reduced motion). _Req 3_
+- [x] 12. UI: `CardScanPanel` + editable review → `setPlan`; entry button in `PlanForm`. _Req 5_
+- [x] 13. UI: `ImportDirectoryPage` with NPI matching (3 at a time, city fallback), confidence, candidate picker, default ticks, "Add to hunt" → `addProvider`. _Req 6_
+- [x] 14. Fixtures: `render-samples.mjs` → `sample-card.png`, `sample-directory.png` (SAMPLE, fictional, 555-01xx); `demo-results.ts`. _Req 8_
+- [x] 15. Verify: `npm test`, `npm run lint`, `npm run e2e` green; axe check of both demo flows. _All_
+- [x] 16. Mount `#/import` in `App.tsx` and `router.ts`, and add a link from Summon (owned by the app shell; hand-off instructions given). _Req 6.1_
