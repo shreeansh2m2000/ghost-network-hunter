@@ -1,0 +1,62 @@
+{
+  "name": "ghost-hunter",
+  "version": "1.0.0",
+  "displayName": "Ghost Network Hunter",
+  "description": "A crew that helps US patients expose ghost-network mental-health listings in their insurance directory: find clinicians in the NPI Registry, call them with a script, turn outcomes into evidence, and draft No Surprises Act letters.",
+  "author": "Shreeansh Srivastava",
+  "license": "MIT",
+  "repo": "https://github.com/shreeansh2m2000/ghost-network-hunter",
+  "minKiroCrewVersion": "0.13.0",
+  "tags": ["health", "mental-health", "insurance", "consumer-rights", "no-surprises-act", "mcp", "kiroween"],
+  "highlights": [
+    "Searches real clinicians in the federal NPPES NPI Registry with six mental-health presets",
+    "Gives you a call script: in-network for this exact plan, accepting new patients, soonest appointment",
+    "Derives each listing's status (Alive, Ghost, Phantom, Imposter, Haunting, Uncalled) from logged calls, never by hand",
+    "Reports your plan's ghost rate from resolved listings only",
+    "Drafts No Surprises Act letters from deterministic templates, scoped to your plan type",
+    "Optional weekday 10:00 'who to call today' list built from your exported hunt",
+    "Private: your hunt stays on your machine; only NPI search terms go to the public registry"
+  ],
+  "platform": {
+    "os": ["macos", "linux", "windows"]
+  },
+  "agents": [
+    "agents/ghost-hunter.json",
+    "agents/follow-up-scheduler.json"
+  ],
+  "skills": [
+    "skills/ghost-hunt-playbook",
+    "skills/no-surprises-letters"
+  ],
+  "mcpServers": {
+    "ghost-network": {
+      "command": "node",
+      "args": [
+        "-e",
+        "const p=require('path'),o=require('os'),f=require('fs'),u=require('url');const b=p.join(process.env.KIROCREW_HOME||p.join(o.homedir(),'.kiro','crew'),'apps','ghost-hunter','mcp','ghost-network.mjs');if(!f.existsSync(b)){console.error('ghost-network: bundle not found at '+b);process.exit(1)}import(u.pathToFileURL(b).href)"
+      ]
+    }
+  },
+  "crons": [
+    {
+      "name": "who-to-call-today",
+      "cron_expr": "0 10 * * 1-5",
+      "message": "Read my latest exported hunt from the Ghost Network Hunter data folder and give me today's short 'who to call' list: listings still haunting or not called yet, with phone numbers, plus the next business day for any letter reply deadline.",
+      "agent": "follow-up-scheduler",
+      "enabled": false
+    }
+  ],
+  "permissions": {
+    "network": true,
+    "cron": true,
+    "storage": true,
+    "mcpTools": [
+      "search_providers",
+      "get_provider",
+      "derive_status",
+      "ghost_rate",
+      "next_business_day",
+      "draft_letter"
+    ]
+  }
+}
