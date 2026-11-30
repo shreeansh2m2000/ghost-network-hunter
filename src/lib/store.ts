@@ -14,7 +14,7 @@ type Actions = {
   removeProvider: (npi: string) => void;
   logAttempt: (npi: string, outcome: Outcome, note?: string) => Attempt | null;
   deleteAttempt: (npi: string, attemptId: string) => void;
-  setPlan: (patch: Partial<Pick<HuntState, "planName" | "planType" | "stateCode">>) => void;
+  setPlan: (patch: Partial<Pick<HuntState, "planName" | "planType" | "stateCode" | "intlPlanType" | "tpaName">>) => void;
   importHunt: (json: string) => { ok: true } | { ok: false; error: string };
   reset: () => void;
   loadSample: () => void;
@@ -23,6 +23,14 @@ type Actions = {
 };
 
 export type Store = HuntState & Prefs & Actions;
+
+/** Clears the optional region fields, so a US hunt (which has none) never inherits them from the previous hunt. */
+export const NO_REGION: Pick<HuntState, "region" | "country" | "intlPlanType" | "tpaName"> = {
+  region: undefined,
+  country: undefined,
+  intlPlanType: undefined,
+  tpaName: undefined,
+};
 
 export const useStore = create<Store>()(
   persist(
@@ -68,13 +76,13 @@ export const useStore = create<Store>()(
       importHunt: (json) => {
         const r = parseHunt(json);
         if (!r.ok) return r;
-        set({ ...r.state, isSample: false });
+        set({ ...NO_REGION, ...r.state, isSample: false });
         return { ok: true };
       },
 
       reset: () => set({ ...emptyHunt(), isSample: false }),
 
-      loadSample: () => set({ ...buildSampleHunt(new Date()), isSample: true, onboarded: true }),
+      loadSample: () => set({ ...NO_REGION, ...buildSampleHunt(new Date()), isSample: true, onboarded: true }),
 
       setDemo: (demo) => set({ demo }),
       setOnboarded: () => set({ onboarded: true }),
@@ -90,6 +98,10 @@ export const useStore = create<Store>()(
         stateCode: s.stateCode,
         entries: s.entries,
         order: s.order,
+        region: s.region,
+        country: s.country,
+        intlPlanType: s.intlPlanType,
+        tpaName: s.tpaName,
         demo: s.demo,
         onboarded: s.onboarded,
         isSample: s.isSample,

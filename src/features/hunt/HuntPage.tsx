@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { PhoneCall, Trash2, Undo2, ChevronDown } from "lucide-react";
-import { OUTCOME_LABEL, STATUS_LABEL, STATUS_MEANING } from "../../domain/status";
+import { STATUS_LABEL } from "../../domain/status";
 import { OUTCOMES, type Outcome, type Status } from "../../domain/types";
 import { formatTimestampLocal } from "../../lib/format";
 import { useEntries, type EntryWithStatus } from "../../lib/derived";
@@ -14,6 +14,9 @@ import { PlanForm } from "./PlanForm";
 import { MOMENT_MS, transitionFor, verdictAnnouncement, type TransitionKind } from "../../domain/haunting/moments";
 import { CardMoment } from "../haunting/CardMoment";
 import { playVerdict } from "../haunting/sound";
+import { useRegion } from "../regions/region";
+import { useRegionCopy } from "../regions/copy";
+import { useDemoActive } from "../demo/demo-session";
 
 const FILTERS: (Status | "all")[] = ["all", "uncalled", "haunting", "alive", "ghost", "phantom", "imposter"];
 
@@ -23,6 +26,8 @@ export function HuntPage() {
   const [undo, setUndo] = useState<{ npi: string; id: string; label: string } | null>(null);
   const deleteAttempt = useStore((s) => s.deleteAttempt);
   const isSample = useStore((s) => s.isSample);
+  const region = useRegion();
+  const demoActive = useDemoActive();
   const [announcement, setAnnouncement] = useState("");
   const seen = useRef<Map<string, Status> | null>(null);
   const justLogged = useRef<Set<string>>(new Set());
@@ -67,7 +72,7 @@ export function HuntPage() {
 
       {isSample && (
         <p className="mb-4 rounded-sm border border-candle/40 bg-candle/10 px-4 py-2 text-sm text-parchment">
-          You're looking at a <strong>sample hunt</strong> with fictional clinicians. Clear it from the footer when you start your own.
+          You're looking at a <strong>sample hunt</strong> with fictional clinicians. {demoActive ? "Exit demo to go back to your own hunt." : "Clear it from the footer when you start your own."}
         </p>
       )}
 
@@ -76,7 +81,9 @@ export function HuntPage() {
       {list.length === 0 ? (
         <Sheet className="mt-6">
           <p className="font-display text-xl">Your hunt is empty.</p>
-          <p className="mt-1 text-iron">Search for clinicians from your insurance directory, then add them here to start calling.</p>
+          <p className="mt-1 text-iron">
+            {region.id === "US" ? "Search for clinicians from your insurance directory, then add them here to start calling." : `Add doctors, clinics and hospitals from your ${region.directoryTerm}, then start calling.`}
+          </p>
           <LinkButton href="#/summon" className="mt-4">
             Find clinicians
           </LinkButton>
@@ -159,6 +166,7 @@ function HuntCard({ entry, onLogged }: { entry: EntryWithStatus; onLogged: (atte
   const headingId = `hunt-${p.npi}`;
   const [moment, setMoment] = useState<{ kind: TransitionKind; n: number } | null>(null);
   const prevStatus = useRef(status);
+  const copy = useRegionCopy();
 
   // Play the costume change once, when the derived status moves to a new verdict.
   useEffect(() => {
@@ -174,7 +182,7 @@ function HuntCard({ entry, onLogged }: { entry: EntryWithStatus; onLogged: (atte
     const a = log(p.npi, o, note);
     if (a) {
       setNote("");
-      onLogged(a.id, `${OUTCOME_LABEL[o]} for ${p.name}`);
+      onLogged(a.id, `${copy.outcome(o)} for ${p.name}`);
       setLogging(false);
     }
   };
@@ -198,14 +206,14 @@ function HuntCard({ entry, onLogged }: { entry: EntryWithStatus; onLogged: (atte
             <StatusBadge status={status} />
           </motion.div>
         </div>
-        <p className="mt-2 text-sm italic text-iron">{STATUS_MEANING[status]}</p>
+        <p className="mt-2 text-sm italic text-iron">{copy.meaning(status)}</p>
       </div>
 
       <div className="px-5 pb-5">
         <div className="no-print mt-1 flex flex-wrap gap-2">
           {p.phone && (
             <a
-              href={`tel:${p.phone.replace(/\D/g, "")}`}
+              href={`tel:${p.phone.trim().startsWith("+") ? "+" : ""}${p.phone.replace(/\D/g, "")}`}
               className="inline-flex min-h-10 items-center gap-2 rounded-sm bg-ink px-4 text-sm font-medium text-exposure hover:bg-iron"
             >
               <PhoneCall className="size-4" aria-hidden /> Call {p.phone}
@@ -227,8 +235,8 @@ function HuntCard({ entry, onLogged }: { entry: EntryWithStatus; onLogged: (atte
                 onClick={() => record(o)}
                 className="group flex min-h-11 flex-col items-start rounded-sm border border-iron/30 bg-white/60 px-3 py-2 text-left hover:border-ink hover:bg-white"
               >
-                <span className="text-sm font-semibold text-ink">{OUTCOME_LABEL[o]}</span>
-                <span className="text-xs text-silver">{OUTCOME_HINT[o]}</span>
+                <span className="text-sm font-semibold text-ink">{copy.outcome(o)}</span>
+                <span className="text-xs text-silver">{copy.hint(o, OUTCOME_HINT[o])}</span>
               </button>
             ))}
           </div>
@@ -260,7 +268,7 @@ function HuntCard({ entry, onLogged }: { entry: EntryWithStatus; onLogged: (atte
                       <time dateTime={a.at} className="tabular-nums text-iron">
                         {formatTimestampLocal(a.at)}
                       </time>{" "}
-                      · <strong>{OUTCOME_LABEL[a.outcome]}</strong>
+                      · <strong>{copy.outcome(a.outcome)}</strong>
                       {a.note && <span className="text-iron">: {a.note}</span>}
                     </span>
                     <button

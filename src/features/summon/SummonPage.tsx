@@ -10,6 +10,7 @@ import { Button, LinkButton } from "../../components/ui/Button";
 import { PageTitle, Sheet } from "../../components/ui/Sheet";
 import { CandleIcon } from "../../components/ui/icons";
 import { DEVELOP_MS, developDelay } from "../../domain/haunting/moments";
+import { isManualId } from "../../domain/regions/ids";
 
 // A darkroom print: sepia and soft at first, then it sharpens into the real listing.
 const UNDEVELOPED = { opacity: 0.45, filter: "sepia(0.9) contrast(0.7) brightness(0.85) blur(1.5px)" };
@@ -205,6 +206,8 @@ function ResultCard({ p, index }: { p: Provider; index: number }) {
 
 export function ProviderSummary({ p, headingLevel = 3 }: { p: Provider; headingLevel?: 2 | 3 }) {
   const H = headingLevel === 2 ? "h2" : "h3";
+  // Providers added by hand (outside the US) have no NPI and may have no street or state.
+  const manual = isManualId(p.npi);
   return (
     <div>
       <H className="text-xl text-ink">
@@ -220,7 +223,10 @@ export function ProviderSummary({ p, headingLevel = 3 }: { p: Provider; headingL
             </dt>
             <dd>
               {p.address.line1}
-              {p.address.line2 ? `, ${p.address.line2}` : ""}, {p.address.city}, {p.address.state} {p.address.zip}
+              {p.address.line2 ? `, ${p.address.line2}` : ""}
+              {!manual || p.address.line1 ? ", " : ""}
+              {p.address.city}
+              {!manual || p.address.state ? `, ${p.address.state}` : ""} {p.address.zip}
             </dd>
           </div>
         )}
@@ -230,10 +236,12 @@ export function ProviderSummary({ p, headingLevel = 3 }: { p: Provider; headingL
           </dt>
           <dd>{p.phone ?? "No phone listed"}</dd>
         </div>
-        <div className="flex gap-2 text-silver">
-          <dt className="font-medium">NPI</dt>
-          <dd className="tabular-nums">{p.npi}</dd>
-        </div>
+        {!manual && (
+          <div className="flex gap-2 text-silver">
+            <dt className="font-medium">NPI</dt>
+            <dd className="tabular-nums">{p.npi}</dd>
+          </div>
+        )}
       </dl>
     </div>
   );

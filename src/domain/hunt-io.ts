@@ -1,4 +1,5 @@
 import { OUTCOMES, PLAN_TYPES, type Attempt, type HuntEntry, type HuntState, type Provider } from "./types";
+import { isManualId, isRegionId } from "./regions/ids";
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -22,7 +23,7 @@ function isProvider(v: unknown): v is Provider {
     (isObj(a) && isStr(a.line1) && isStrOrNull(a.line2) && isStr(a.city) && isStr(a.state) && isStr(a.zip));
   return (
     isStr(v.npi) &&
-    /^\d{10}$/.test(v.npi) &&
+    (/^\d{10}$/.test(v.npi) || isManualId(v.npi)) &&
     (v.kind === "individual" || v.kind === "organization") &&
     isStr(v.name) &&
     isStrOrNull(v.credential) &&
@@ -80,6 +81,19 @@ export function parseHunt(json: string): ParseResult {
   if (Object.keys(data.entries as Obj).length !== (data.order as string[]).length) {
     return { ok: false, error: "The hunt list is damaged." };
   }
+  // Region fields are optional and additive: a file without them is a US hunt, and round-trips without them.
+  const extra: Pick<HuntState, "region" | "country" | "intlPlanType" | "tpaName"> = {};
+  if (data.region !== undefined) {
+    if (!isRegionId(data.region)) return { ok: false, error: "Unknown region." };
+    extra.region = data.region;
+  }
+  for (const k of ["country", "intlPlanType", "tpaName"] as const) {
+    const v = data[k];
+    if (v === undefined) continue;
+    if (!isStr(v) || v.length > 120) return { ok: false, error: "The plan details are damaged." };
+    extra[k] = v;
+  }
+  if (extra.country !== undefined && !/^([A-Z]{2})?$/.test(extra.country)) return { ok: false, error: "Unknown country." };
   return {
     ok: true,
     state: {
@@ -89,6 +103,7 @@ export function parseHunt(json: string): ParseResult {
       stateCode: data.stateCode,
       entries,
       order: [...(data.order as string[])],
+      ...extra,
     },
   };
 }

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { href, useRoute, type Route } from "./lib/router";
 import { useTally } from "./lib/derived";
 import { GhostIcon } from "./components/ui/icons";
@@ -9,11 +9,20 @@ import { SummonPage } from "./features/summon/SummonPage";
 import { HuntPage } from "./features/hunt/HuntPage";
 import { AmbientFog } from "./features/haunting/AmbientFog";
 import { SoundToggle } from "./features/haunting/SoundToggle";
+import { useRegion } from "./features/regions/region";
+import { RegionSuggestion } from "./features/regions/RegionSuggestion";
+import { DemoBar } from "./features/demo/DemoBar";
+import { DemoButton } from "./features/demo/DemoButton";
+import { useDemoDeepLink } from "./features/demo/use-demo-deep-link";
 
 const ScorecardPage = lazy(() => import("./features/scorecard/ScorecardPage").then((m) => ({ default: m.ScorecardPage })));
 const MapPage = lazy(() => import("./features/map/MapPage").then((m) => ({ default: m.MapPage })));
 const ImportDirectoryPage = lazy(() => import("./features/intake/ImportDirectoryPage").then((m) => ({ default: m.ImportDirectoryPage })));
 const LettersPage = lazy(() => import("./features/letters/LettersPage").then((m) => ({ default: m.LettersPage })));
+// Outside the US: manual entry instead of the NPI Registry, screenshot import without registry matching, generic letters.
+const ManualSummonPage = lazy(() => import("./features/regions/ManualSummonPage").then((m) => ({ default: m.ManualSummonPage })));
+const IntlImportPage = lazy(() => import("./features/regions/IntlImportPage").then((m) => ({ default: m.IntlImportPage })));
+const IntlLettersPage = lazy(() => import("./features/regions/IntlLettersPage").then((m) => ({ default: m.IntlLettersPage })));
 
 const NAV: { route: Route; label: string }[] = [
   { route: "summon", label: "Summon" },
@@ -28,6 +37,9 @@ export default function App() {
   const { tally, list, rate } = useTally();
   const reduce = useReducedMotion();
   const mainRef = useRef<HTMLElement>(null);
+  const region = useRegion();
+  const us = region.providerSource === "npi";
+  useDemoDeepLink();
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -53,6 +65,7 @@ export default function App() {
       <a href="#main" className="sr-only z-50 rounded-sm bg-candle px-3 py-2 text-night focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
         Skip to content
       </a>
+      <DemoBar />
       <header className="no-print relative z-10 border-b border-white/10">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
           <a href={href("home")} className="group flex items-center gap-3 text-parchment no-underline">
@@ -84,30 +97,32 @@ export default function App() {
               })}
             </ul>
           </nav>
-          <SoundToggle />
+          <div className="flex items-center gap-2">
+            <DemoButton />
+            <SoundToggle />
+          </div>
         </div>
       </header>
+      <RegionSuggestion />
 
       <main id="main" ref={mainRef} tabIndex={-1} className="relative z-10 mx-auto max-w-6xl px-4 pb-28 pt-8 outline-none sm:pb-16">
-        <AnimatePresence mode="wait">
+        {/* A keyed fade-in per page. No exit animation: AnimatePresence "wait" can stall when the route and region change together (deep links). */}
           <motion.div
             key={route}
             initial={reduce ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reduce ? undefined : { opacity: 0 }}
             transition={{ duration: 0.22 }}
           >
             <Suspense fallback={<p className="text-smoke">Lighting the candles…</p>}>
               {route === "home" && <Landing />}
-              {route === "summon" && <SummonPage />}
-              {route === "import" && <ImportDirectoryPage />}
+              {route === "summon" && (us ? <SummonPage /> : <ManualSummonPage />)}
+              {route === "import" && (us ? <ImportDirectoryPage /> : <IntlImportPage />)}
               {route === "hunt" && <HuntPage />}
               {route === "map" && <MapPage />}
               {route === "scorecard" && <ScorecardPage />}
-              {route === "letters" && <LettersPage />}
+              {route === "letters" && (region.letters.system === "us" ? <LettersPage /> : <IntlLettersPage />)}
             </Suspense>
           </motion.div>
-        </AnimatePresence>
       </main>
       <Footer />
     </div>

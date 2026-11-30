@@ -34,14 +34,16 @@ export type CreateOptions = {
   container: HTMLElement;
   bounds: LngLatBoundsLike | null;
   reduceMotion: boolean;
+  /** Where to look when there are no points. Defaults to the continental US. */
+  view?: { center: [number, number]; zoom: number };
 };
 
-export async function createMap({ container, bounds, reduceMotion }: CreateOptions): Promise<{ map: MapLibreMap; offline: boolean }> {
+export async function createMap({ container, bounds, reduceMotion, view }: CreateOptions): Promise<{ map: MapLibreMap; offline: boolean }> {
   const { style, offline } = await loadStyle();
   const map = new MapLibreMap({
     container,
     style,
-    ...(bounds ? { bounds, fitBoundsOptions: { padding: 64, maxZoom: 13 } } : { center: [-98.6, 39.5] as [number, number], zoom: 3.4 }),
+    ...(bounds ? { bounds, fitBoundsOptions: { padding: 64, maxZoom: 13 } } : { center: view?.center ?? ([-98.6, 39.5] as [number, number]), zoom: view?.zoom ?? 3.4 }),
     attributionControl: false, // the page shows the OpenFreeMap / OpenMapTiles / OpenStreetMap credit itself
     fadeDuration: reduceMotion ? 0 : 200,
     minZoom: 2,

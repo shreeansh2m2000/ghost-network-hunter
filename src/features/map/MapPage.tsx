@@ -3,11 +3,13 @@ import { useStore } from "../../lib/store";
 import { LinkButton } from "../../components/ui/Button";
 import { PageTitle, Sheet } from "../../components/ui/Sheet";
 import { HauntedMap } from "./HauntedMap";
+import { useRegion } from "../regions/region";
 
 /** #/map: every listing in the hunt on the haunted map. Lazy-load it; MapLibre itself loads only when the map mounts. */
 export function MapPage() {
   const entries = useEntries();
   const isSample = useStore((s) => s.isSample);
+  const region = useRegion();
 
   return (
     <div aria-labelledby="map-title">
@@ -18,7 +20,7 @@ export function MapPage() {
 
       {isSample && (
         <p className="mb-4 rounded-sm border border-candle/40 bg-candle/10 px-4 py-2 text-sm text-parchment">
-          You're looking at a <strong>sample hunt</strong>. The clinicians are fictional, placed at ordinary Denver-area addresses.
+          You're looking at a <strong>sample hunt</strong>. The clinicians are fictional, placed at ordinary {region.id === "US" ? "Denver-area" : (region.sampleCities ?? "local")} addresses.
         </p>
       )}
 

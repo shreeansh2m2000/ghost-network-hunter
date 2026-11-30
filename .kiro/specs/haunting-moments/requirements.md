@@ -23,11 +23,13 @@ This feature adds information-bearing transformation moments to the Ghost Networ
 
 ---
 
-## Requirement 1: HuntCard status transformation animations
+## Requirements
+
+### Requirement 1: HuntCard status transformation animations
 
 **User Story:** As a user logging call outcomes, I want each provider card to visually transform to match its new status, so that I can immediately understand what a listing turned out to be without reading the badge.
 
-### Acceptance Criteria
+#### Acceptance Criteria
 
 1. WHEN the status of a HuntCard changes to `ghost`, THE HuntCard SHALL play a desaturation animation over 600–900 ms that drains the card of colour and drifts a translucent double-exposure echo offset from the card edge, conveying that the listing has "given up the ghost".
 2. WHEN the status of a HuntCard changes to `phantom`, THE HuntCard SHALL play an animation over 600–900 ms in which a mist band rolls across the portrait area of the card, leaving the control row (call button, log button) fully visible and not obscured.
@@ -42,11 +44,11 @@ This feature adds information-bearing transformation moments to the Ghost Networ
 
 ---
 
-## Requirement 2: Summon results photograph development
+### Requirement 2: Summon results photograph development
 
 **User Story:** As a user who has just searched the NPI registry, I want the result cards to reveal like darkroom photographs developing, so that the metaphor of summoning reinforces that these listings may or may not turn out to be real.
 
-### Acceptance Criteria
+#### Acceptance Criteria
 
 1. WHEN NPI search results arrive and ResultCards are mounted, THE ResultCard SHALL animate from a sepia, low-contrast initial state (CSS filter: `sepia(0.9) contrast(0.7) brightness(0.85)`) to full unfiltered colour over approximately 500 ms.
 2. THE ResultCard development animation SHALL be staggered by an index-based delay, with index capped at 8 so that cards beyond position 8 share the same maximum delay as card at index 8.
@@ -57,11 +59,11 @@ This feature adds information-bearing transformation moments to the Ghost Networ
 
 ---
 
-## Requirement 3: HauntedHouse scorecard window effects
+### Requirement 3: HauntedHouse scorecard window effects
 
 **User Story:** As a user viewing the scorecard, I want the haunted-house windows to flicker on one by one and show drifting ghost silhouettes in dark windows, so that the scorecard communicates dread and urgency rather than a plain bar chart.
 
-### Acceptance Criteria
+#### Acceptance Criteria
 
 1. WHEN the HauntedHouse component mounts, THE HauntedHouse SHALL reveal each window using a staggered flicker-on effect driven by the deterministic `windowFlickerDelays(n)` domain function, rather than a simultaneous fade.
 2. THE `windowFlickerDelays` domain function SHALL accept a count `n` and return a non-decreasing `readonly number[]` of length `n` where every value is bounded in the closed interval `[0, 2000]` ms, and the largest delay plus the 600 ms flicker SHALL be below 2.5 s.
@@ -74,11 +76,11 @@ This feature adds information-bearing transformation moments to the Ghost Networ
 
 ---
 
-## Requirement 4: Letters wax-seal stamp
+### Requirement 4: Letters wax-seal stamp
 
 **User Story:** As a user who has just copied a letter, I want a wax-seal SVG to stamp onto the letter preview, so that the moment of commitment feels ceremonial and confirms the action succeeded.
 
-### Acceptance Criteria
+#### Acceptance Criteria
 
 1. WHEN the copy-letter action succeeds, THE LetterPreview SHALL animate a WaxSeal SVG onto the letter surface using a scale sequence from 0 to 1.05 to 1.0 combined with an opacity sequence from 0 to 1, completing in approximately 400 ms.
 2. WHEN the WaxSeal animation completes, THE WaxSeal SHALL remain visible for 2 s and then disappear.
@@ -89,11 +91,11 @@ This feature adds information-bearing transformation moments to the Ghost Networ
 
 ---
 
-## Requirement 5: Ambient effects
+### Requirement 5: Ambient effects
 
 **User Story:** As a user navigating the app, I want subtle ambient effects (a fog band and a candlelight pointer highlight) to reinforce the haunted study atmosphere, so that the aesthetic remains immersive without distracting from the task at hand.
 
-### Acceptance Criteria
+#### Acceptance Criteria
 
 1. THE FogBand SHALL be a CSS gradient element fixed at the bottom of the viewport with `pointer-events: none`, an opacity between 0.10 and 0.20, rendered below all interactive content in the z-order.
 2. THE FogBand SHALL animate in a slow horizontal or vertical drift cycle; the animation SHALL NOT flash at any rate.
@@ -108,11 +110,11 @@ This feature adds information-bearing transformation moments to the Ghost Networ
 
 ---
 
-## Requirement 6: Optional sound layer
+### Requirement 6: Optional sound layer
 
 **User Story:** As a user who wants richer feedback, I want to optionally enable subtle synthesised sounds for Alive and Ghost verdicts, so that I can confirm call outcomes through an additional channel without being forced to hear anything.
 
-### Acceptance Criteria
+#### Acceptance Criteria
 
 1. THE App SHALL expose a `soundEnabled` boolean in a small feature-owned Zustand store (`src/features/haunting/prefs.ts`), persisted with the `persist` middleware under its own key, defaulting to `false`.
 2. THE App SHALL provide a sound toggle control (`<SoundToggle/>`, a native button with `aria-pressed`) in the application header that updates `soundEnabled`.
@@ -126,11 +128,11 @@ This feature adds information-bearing transformation moments to the Ghost Networ
 
 ---
 
-## Requirement 7: Pure domain helpers
+### Requirement 7: Pure domain helpers
 
 **User Story:** As a developer, I want deterministic, side-effect-free domain functions for animation logic, so that every animation decision is independently testable without a browser environment.
 
-### Acceptance Criteria
+#### Acceptance Criteria
 
 1. THE `transitionFor(previousStatus: Status, newStatus: Status) -> TransitionKind` function SHALL return a TransitionKind value for every possible combination of previousStatus and newStatus, with no undefined or thrown-error outcomes.
 2. THE `transitionFor` function SHALL return `none` when previousStatus and newStatus are the same value.
@@ -146,11 +148,11 @@ This feature adds information-bearing transformation moments to the Ghost Networ
 
 ---
 
-## Requirement 8: Motion safety and accessibility
+### Requirement 8: Motion safety and accessibility
 
 **User Story:** As a user with photosensitivity or vestibular disorders, I want all animations to respect my OS motion preferences and never cause harm, so that I can use the app safely.
 
-### Acceptance Criteria
+#### Acceptance Criteria
 
 1. WHEN `prefers-reduced-motion: reduce` is set at the OS level, THE App SHALL disable all Framer Motion animations in this feature by reading `useReducedMotion()` and substituting `duration: 0` or static initial state.
 2. THE App SHALL use the existing `@media (prefers-reduced-motion: reduce)` CSS rule in `index.css` to suppress CSS keyframe animations (FogBand drift, candlelight) independently of the React layer.

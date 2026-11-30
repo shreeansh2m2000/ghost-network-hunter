@@ -10,6 +10,11 @@ import { MapLegend } from "./MapLegend";
 import { MapList, type ListRow } from "./MapList";
 import { MarkerPopup } from "./MarkerPopup";
 import { useCoordinates } from "./useCoordinates";
+import { useCountryCode, useRegion } from "../regions/region";
+import { INTL_PLACEMENT_REASON, useIntlCoordinates } from "../regions/useIntlCoordinates";
+import { IntlDistanceControls } from "../regions/IntlDistanceControls";
+
+const NONE: readonly Provider[] = [];
 
 /** Anything with a provider; hunt entries carry a status, search results default to "Not called yet". */
 export type MapEntry = { provider: Provider; status?: Status };
@@ -27,7 +32,14 @@ type Props = {
 export function HauntedMap({ entries, inHunt = true }: Props) {
   const demo = useStore((s) => s.demo);
   const providers = useMemo(() => entries.map((e) => e.provider), [entries]);
-  const { placements, pending, error, retry } = useCoordinates(providers, { demo });
+  // Outside the US, addresses go to OpenStreetMap Nominatim instead of the US Census. Both hooks always run; the
+  // unused one gets no providers and does nothing.
+  const region = useRegion();
+  const intl = region.geocoder === "nominatim";
+  const countrycodes = useCountryCode();
+  const census = useCoordinates(intl ? NONE : providers, { demo });
+  const nominatim = useIntlCoordinates(intl ? providers : NONE, { demo, countrycodes });
+  const { placements, pending, error, retry } = intl ? nominatim : census;
   const [origin, setOrigin] = useState<Origin | null>(null);
   const [selectRequest, setSelectRequest] = useState<SelectRequest>(null);
   const noteId = useId();
@@ -75,6 +87,7 @@ export function HauntedMap({ entries, inHunt = true }: Props) {
             origin={origin?.at ?? null}
             originLabel={origin?.label === "your location" ? "You" : origin?.label}
             selectRequest={selectRequest}
+            defaultView={intl ? region.mapView : undefined}
             renderPopup={(npi) => {
               const e = byNpi.get(npi);
               return e ? <MarkerPopup provider={e.provider} status={e.status ?? "uncalled"} inHunt={inHunt} /> : null;
@@ -82,6 +95,14 @@ export function HauntedMap({ entries, inHunt = true }: Props) {
           />
         </div>
         <MapLegend />
+        {intl && (
+          <p className="mt-2 text-xs text-smoke">
+            Addresses are located with OpenStreetMap Nominatim, one at a time.{" "}
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="text-ghostlight underline">
+              © OpenStreetMap contributors
+            </a>
+          </p>
+        )}
       </div>
 
       <section aria-labelledby={listTitleId} className="sheet self-start p-5">
@@ -101,12 +122,17 @@ export function HauntedMap({ entries, inHunt = true }: Props) {
           </p>
         )}
         <div className="mt-4 border-t border-iron/15 pt-4">
-          <DistanceControls origin={origin} onOrigin={setOrigin} demo={demo} />
+          {intl ? (
+            <IntlDistanceControls origin={origin} onOrigin={setOrigin} demo={demo} region={region} countrycodes={countrycodes} />
+          ) : (
+            <DistanceControls origin={origin} onOrigin={setOrigin} demo={demo} />
+          )}
         </div>
         <MapList
           rows={rows}
           originLabel={origin?.label ?? null}
           inHunt={inHunt}
+          {...(intl ? { unit: "km" as const, reasons: INTL_PLACEMENT_REASON } : {})}
           onShow={(npi) => setSelectRequest((r) => ({ npi, nonce: (r?.nonce ?? 0) + 1 }))}
         />
       </section>

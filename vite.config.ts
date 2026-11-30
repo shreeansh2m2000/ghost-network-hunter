@@ -51,6 +51,37 @@ function geocodeDevProxy(): Plugin {
   };
 }
 
+/** Local dev only: serve POST /api/geocode-intl (OpenStreetMap Nominatim) through the same logic Vercel runs. */
+function geocodeIntlDevProxy(): Plugin {
+  return {
+    name: "geocode-intl-dev-proxy",
+    configureServer(server) {
+      server.middlewares.use("/api/geocode-intl", async (req, res) => {
+        const send = (status: number, body: unknown, headers: Record<string, string> = {}) => {
+          res.statusCode = status;
+          for (const [k, v] of Object.entries(headers)) res.setHeader(k, v);
+          res.end(JSON.stringify(body));
+        };
+        if (req.method !== "POST") return send(405, { error: { code: "METHOD", message: "Use POST." } }, { Allow: "POST" });
+        let raw = "";
+        for await (const chunk of req) {
+          raw += chunk;
+          if (raw.length > 64_000) return send(413, { error: { code: "BAD_INPUT", message: "Request too large." } });
+        }
+        let body: unknown = null;
+        try {
+          body = JSON.parse(raw);
+        } catch {
+          body = null;
+        }
+        const mod = (await server.ssrLoadModule("/api/geocode-intl.ts")) as typeof import("./api/geocode-intl.js");
+        const out = await mod.geocodeIntl(body);
+        send(out.status, out.body, out.headers);
+      });
+    },
+  };
+}
+
 /** Local dev only: serve POST /api/extract through the same logic Vercel runs. The key stays server-side. */
 function extractDevProxy(): Plugin {
   return {
@@ -87,7 +118,7 @@ function extractDevProxy(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), npiDevProxy(), geocodeDevProxy(), extractDevProxy()],
+  plugins: [react(), tailwindcss(), npiDevProxy(), geocodeDevProxy(), geocodeIntlDevProxy(), extractDevProxy()],
   // MapLibre is a large, lazy-loaded chunk that only loads on #/map.
   build: { chunkSizeWarningLimit: 1200 },
   test: {

@@ -1,0 +1,37 @@
+# Tasks: Multi-region
+
+- [x] 1. Domain: region basics
+  - [x] 1.1 `ids.ts` and `types.ts` (`RegionId`, `RegionConfig`, `LegalFact`). _Req 1.1_
+  - [x] 1.2 `phone.ts` formatters for US, IN, CA, SG and Other, plus property tests. _Req 2.1–2.2, 2.4, Property 1_
+  - [x] 1.3 `postal.ts` validators, plus property tests. _Req 2.3–2.4, Property 2_
+  - [x] 1.4 `divisions.ts` (Indian states and UTs, Canadian provinces and territories) and `countries.ts` (ISO 3166-1 with `Intl.DisplayNames`). _Req 3.2, 5.1_
+  - [x] 1.5 `timezone.ts` suggestion, plus a totality property test. _Req 3.7–3.8, Property 11_
+- [x] 2. Domain: legal facts and letters
+  - [x] 2.1 `<id>/legal-facts.ts` for US, IN, CA, SG and Other; re-check `.private/research/india.md` and `canada-singapore.md`, and mark verified only facts with a quote and an official URL. _Req 8.1–8.2, 8.4_
+  - [x] 2.2 `letters/` context, validation, evidence table and builders (complaint, escalation, parity, evidence log). _Req 9.2–9.5, 8.3_
+  - [x] 2.3 Property tests: pending facts never render, no US law outside the US, no foreign facts in the US, region gating. _Req 8.3, 9.1, Properties 5–8_
+- [x] 3. Region configs `us.ts`, `in.ts`, `ca.ts`, `sg.ts`, `other.ts` and the ordered registry `index.ts`. _Req 1.1–1.3, 5.2_
+- [x] 4. Hunt data
+  - [x] 4.1 Optional `region`, `country`, `intlPlanType`, `tpaName` on `HuntState`; `parseHunt` accepts manual ids and validates the new fields, backward compatible. _Req 4.1–4.3, 4.5_
+  - [x] 4.2 Round-trip and legacy-file property tests. _Req 4.2, Properties 3–4_
+  - [x] 4.3 Store: persist the new fields; `importHunt`, `loadSample` and `reset` clear them first. _Req 4.1, 3.6_
+- [x] 5. Region switch
+  - [x] 5.1 `region-store.ts` (`gnh.region.v1`), `switchRegion` with per-region stash, plus a stash round-trip test. _Req 3.3–3.4, Property 12_
+  - [x] 5.2 Footer `RegionSelect` with country picker and the keep-your-hunt warning; import switches region and says so. _Req 3.1–3.2, 3.5–3.6_
+  - [x] 5.3 `RegionSuggestion` banner, dismissible, never auto-switching. _Req 3.7–3.8_
+- [x] 6. Plan form and providers outside the US
+  - [x] 6.1 `IntlPlanForm` (insurer, policy type, division, TPA for India, country for Other). _Req 5_
+  - [x] 6.2 `ManualSummonPage` with region validators and prefixed ids. _Req 6.1–6.2_
+  - [x] 6.3 `IntlImportPage` reusing the intake flow without NPI matching; fictional demo list. _Req 6.3–6.4_
+  - [x] 6.4 Fixtures and "Try the <Region> sample hunt" for IN, CA and SG. _Req 6.5_
+- [x] 7. Map outside the US
+  - [x] 7.1 `nominatim.ts` validation, params and parser, plus property tests. _Req 7.7, Properties 9–10_
+  - [x] 7.2 `api/geocode-intl.ts` with the User-Agent, 1 req/s queue, timeout and errors, plus `api/geocode-intl.test.ts`. _Req 7.1–7.2, 7.7_
+  - [x] 7.3 Vite dev middleware for `/api/geocode-intl`. _Req 7.1_
+  - [x] 7.4 `geocode-intl-client.ts` (one at a time), `useIntlCoordinates` (cache by provider id, bundled sample coordinates), region map view, OSM attribution, km distances and postal-code origin. _Req 7.3–7.6, 7.8_
+- [x] 8. `IntlLettersPage`: disclaimer, plan-type gate, "Not sure" help, facts-status note, Other country note, copy, download and print. _Req 9_
+- [x] 9. Region branches in App, PlanForm, ProviderSummary, HuntPage, MapPage, Landing and Footer, with US output identical. _Req 1.4_
+- [x] 10. Verify: `npm test`, `npm run lint`, `npm run e2e` (existing tests unchanged plus `tests/e2e/regions.spec.ts`), and Playwright screenshots of each region. _All_
+- [x] 11. Populate the IN, CA and SG facts files from the research notes; per-plan fact filters; screen-only `ui_*` notes and source links. _Req 8, 11, Properties 5–7_
+- [x] 12. Canada ASO follow-up question and escalation routing; region wording for Imposter. _Req 11.1–11.3_
+- [x] 13. Demo mode: `domain/regions/demo.ts` with a round-trip property test, `features/demo/` (session store, Demo button, demo bar, deep link), Landing and region switch wired to it, `tests/e2e/demo.spec.ts`. _Req 10, Property 13_

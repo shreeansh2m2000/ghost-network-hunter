@@ -8,6 +8,8 @@ import { focusHuntCard, huntCardHref } from "./hunt-link";
 import { MarkerIcon } from "./MarkerIcon";
 import { PLACEMENT_REASON, type Placement } from "./useCoordinates";
 
+const km1 = (km: number) => (km < 10 ? km.toFixed(1) : String(Math.round(km)));
+
 export type ListRow = { provider: Provider; status: Status; placement: Placement; km: number | null };
 
 const miles = (km: number) => {
@@ -16,7 +18,22 @@ const miles = (km: number) => {
 };
 
 /** The text list that carries everything the map shows. Always rendered. */
-export function MapList({ rows, originLabel, inHunt, onShow }: { rows: ListRow[]; originLabel: string | null; inHunt: boolean; onShow: (npi: string) => void }) {
+export function MapList({
+  rows,
+  originLabel,
+  inHunt,
+  onShow,
+  unit = "mi",
+  reasons = PLACEMENT_REASON,
+}: {
+  rows: ListRow[];
+  originLabel: string | null;
+  inHunt: boolean;
+  onShow: (npi: string) => void;
+  /** Distance unit; kilometres outside the US. */
+  unit?: "mi" | "km";
+  reasons?: Record<Exclude<Placement["kind"], "placed">, string>;
+}) {
   const reduce = useReducedMotion() ?? false;
   return (
     <ol className="mt-4 divide-y divide-iron/15">
@@ -35,15 +52,15 @@ export function MapList({ rows, originLabel, inHunt, onShow }: { rows: ListRow[]
             </div>
             {p.address && (
               <p className="mt-1 text-sm text-iron">
-                {p.address.line1}, {p.address.city}, {p.address.state} {p.address.zip}
+                {unit === "mi" ? `${p.address.line1}, ${p.address.city}, ${p.address.state} ${p.address.zip}` : [p.address.line1, p.address.city, [p.address.state, p.address.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ")}
               </p>
             )}
             {km !== null && originLabel && (
               <p className="text-sm font-medium text-ink">
-                {miles(km)} mi from {originLabel}
+                {unit === "mi" ? `${miles(km)} mi` : `${km1(km)} km`} from {originLabel}
               </p>
             )}
-            {placement.kind !== "placed" && <p className="mt-1 text-sm italic text-silver">{PLACEMENT_REASON[placement.kind]}</p>}
+            {placement.kind !== "placed" && <p className="mt-1 text-sm italic text-silver">{reasons[placement.kind]}</p>}
             <div className="mt-1.5 flex flex-wrap gap-x-4">
               {placement.kind === "placed" && (
                 <button

@@ -1,3 +1,5 @@
+import type { RegionId } from "./regions/ids.js";
+
 export type Address = {
   line1: string;
   line2: string | null;
@@ -40,6 +42,14 @@ export type HuntState = {
   stateCode: string;
   entries: Record<string, HuntEntry>;
   order: string[];
+  /** Region of this hunt. Missing means US, so older files and stores load unchanged. */
+  region?: RegionId;
+  /** ISO 3166-1 alpha-2, only for region OTHER. */
+  country?: string;
+  /** Plan type outside the US (the region's own ids, e.g. "pmjay"). The US uses planType. */
+  intlPlanType?: string;
+  /** Third-party administrator, where the region asks for one. */
+  tpaName?: string;
 };
 
 export const OUTCOMES: readonly Outcome[] = [

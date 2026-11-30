@@ -1,5 +1,6 @@
 import type { MarkerKind } from "../../domain/map/markers";
 import { MarkerIcon } from "./MarkerIcon";
+import { useRegion } from "../regions/region";
 
 const LEGEND: Record<MarkerKind, { label: string; meaning: string }> = {
   alive: { label: "Alive", meaning: "a lit candle: answered, in-network and accepting" },
@@ -12,6 +13,10 @@ const LEGEND: Record<MarkerKind, { label: string; meaning: string }> = {
 const ORDER: MarkerKind[] = ["alive", "ghost", "phantom", "imposter", "keyhole"];
 
 export function MapLegend() {
+  const region = useRegion();
+  // Region wording for the Imposter's meaning (e.g. Canada: not covered under my plan). The US keeps its own.
+  const imposter = region.statusMeanings?.imposter;
+  const meaning = (k: MarkerKind) => (k === "imposter" && imposter ? `a crimson mask: ${imposter.replace(/\.$/, "").toLowerCase()}` : LEGEND[k].meaning);
   return (
     <section aria-labelledby="map-legend-title" className="mt-3 rounded-sm border border-white/10 bg-night/60 px-4 py-3">
       <h2 id="map-legend-title" className="font-display text-base text-parchment">
@@ -22,7 +27,7 @@ export function MapLegend() {
           <li key={k} className="flex items-center gap-2">
             <MarkerIcon kind={k} className="size-7 shrink-0" />
             <span>
-              <strong className="font-semibold text-parchment">{LEGEND[k].label}</strong>, {LEGEND[k].meaning}
+              <strong className="font-semibold text-parchment">{LEGEND[k].label}</strong>, {meaning(k)}
             </span>
           </li>
         ))}

@@ -1,19 +1,20 @@
 import { useReducedMotion } from "framer-motion";
-import { STATUS_MEANING } from "../../domain/status";
 import type { Provider, Status } from "../../domain/types";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { ProviderSummary } from "../summon/SummonPage";
 import { focusHuntCard, huntCardHref } from "./hunt-link";
+import { useRegionCopy } from "../regions/copy";
 
 export function MarkerPopup({ provider, status, inHunt }: { provider: Provider; status: Status; inHunt: boolean }) {
   const reduce = useReducedMotion() ?? false;
+  const copy = useRegionCopy();
   return (
     <div>
       <StatusBadge status={status} />
       <div className="mt-2">
         <ProviderSummary p={provider} />
       </div>
-      <p className="mt-2 text-sm italic text-iron">{STATUS_MEANING[status]}</p>
+      <p className="mt-2 text-sm italic text-iron">{copy.meaning(status)}</p>
       {inHunt && (
         <a
           href={huntCardHref(provider.npi)}

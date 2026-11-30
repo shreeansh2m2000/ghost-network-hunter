@@ -1,4 +1,18 @@
-# Tasks: Haunting Moments
+# Implementation Plan: Haunting Moments
+
+## Task Dependency Graph
+
+```json
+{
+  "waves": [
+    { "id": 0, "tasks": ["1.1", "2"] },
+    { "id": 1, "tasks": ["3", "4", "5", "6", "7", "8", "9", "13"] },
+    { "id": 2, "tasks": ["10"] },
+    { "id": 3, "tasks": ["11"] },
+    { "id": 4, "tasks": ["12"] }
+  ]
+}
+```
 
 - [x] 1. Pure helpers in `src/domain/haunting/moments.ts`: `transitionFor`, `verdictAnnouncement`, `reducedMotionGate`, `developDelay`, `windowFlickerDelays`, `sealAnimationPhases`. _Req 7.1–7.10_
   - [x] 1.1 Property tests: totality, determinism, identity → none, verdict arrival, gate, develop cap, flicker bounds and budget, seal. _Req 7.11, Design: Correctness 1–9_

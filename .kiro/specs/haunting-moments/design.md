@@ -1,7 +1,63 @@
 # Design: Haunting Moments
 
-## Principle
-Every effect is a costume change that *says something*. A card only transforms when its derived status moves to a new verdict, and the transformation shows what the verdict means. Every effect is decorative. The meaning is always carried by the status badge text and by an `aria-live` sentence.
+## Overview
+
+Every effect in this feature is a costume change that *says something*. A card only transforms when its derived status moves to a new verdict, and the transformation shows what the verdict means. Every effect is decorative — the meaning is always carried by the status badge text and by an `aria-live` sentence. The feature adds information-bearing animation moments (HuntCard status transitions, Summon photograph development, HauntedHouse window flickers, Letters wax-seal stamp, ambient fog and candlelight) plus an optional synthesised sound layer, all governed by `prefers-reduced-motion`.
+
+## Architecture
+
+The feature is split into two layers:
+
+**Pure domain layer (`src/domain/haunting/`)** — zero browser dependencies, zero React imports. Contains all decision logic as plain TypeScript functions that accept and return plain values. `moments.ts` exports `transitionFor`, `verdictAnnouncement`, `reducedMotionGate`, `developDelay`, `windowFlickerDelays`, `sealAnimationPhases`, and their timing constants. `cues.ts` exports the `VERDICT_CUES` table and helpers `cueFor`, `cueLength`, and `cuePeak`. Every exported function here has a co-located Vitest + fast-check property test.
+
+**Feature layer (`src/features/haunting/`)** — connects domain logic to React, Framer Motion, Web Audio, and Zustand. `prefs.ts` owns the persisted Zustand store. `sound.ts` interprets `Cue` data through the Web Audio API. The React components (`CardMoment`, `WaxSeal`, `AmbientFog`, `CandlelightHighlight`, `SoundToggle`) read from the domain layer and the prefs store, never the other way around.
+
+`App.tsx` owns the two ambient mount points (`<AmbientFog/>` and `<SoundToggle/>`); per-card and per-page moments are mounted by their owning feature components.
+
+## Components and Interfaces
+
+- **`CardMoment`** — rendered inside `.costume-body` on a `HuntCard`. Receives `kind: TransitionKind` and `n: number` (a bump key that remounts on each transition). Renders the overlay layers (echo, mist veil, crimson mask, candle glow) for the active transition kind, then self-removes after `MOMENT_MS + 100` ms. Fully `pointer-events: none`.
+- **`WaxSeal`** — a Framer Motion SVG element rendered in the bottom-right corner of `LetterPreview`. Receives `show: boolean` and `duration: number` (from `sealAnimationPhases`). Animates scale `[0, 1.05, 1]` and opacity `[0, 1, 1]`, holds for `SEAL_HOLD_MS`, then disappears via `AnimatePresence`. Always `aria-hidden="true"`.
+- **`AmbientFog`** — a fixed CSS gradient band at the bottom of the viewport. No props; reads nothing from the store. Rendered as the first child of `.scene` in `App.tsx`. Drift animation is CSS-only; the existing `prefers-reduced-motion` block in `index.css` stops it. Always `pointer-events: none`.
+- **`CandlelightHighlight`** — a radial gradient layer on the landing page. Only rendered when `(hover: hover) and (pointer: fine)` matches and motion is not reduced. Updates `--cx`/`--cy` CSS custom properties via a `mousemove` → `requestAnimationFrame` path with no React re-renders. Always `pointer-events: none` and `aria-hidden="true"`.
+- **`SoundToggle`** — a native `<button aria-pressed>` in the application header. Reads and writes `soundEnabled` from `useHauntingPrefs`. Constant accessible name "Sound effects"; shows visible "on" / "off" text. Turning sound on fires one preview chime via `playVerdict`.
+
+## Data Models
+
+```ts
+// Which transformation a HuntCard plays on a status change.
+type TransitionKind = "ghost" | "phantom" | "imposter" | "alive" | "none";
+
+// Return type of sealAnimationPhases(copySucceeded).
+type SealAnimationPhases = { show: boolean; duration: number };
+
+// A single sine/triangle partial with exponential decay.
+type Tone = { freq: number; gain: number; start: number; decay: number; wave: "sine" | "triangle" };
+
+// Discriminated union: a chord of Tone partials, or filtered white noise.
+type Cue =
+  | { kind: "tones"; partials: readonly Tone[] }
+  | { kind: "noise"; filter: "bandpass" | "lowpass"; fromHz: number; toHz: number; q: number; peak: number; attack: number; release: number };
+
+// Persisted Zustand slice (key: "gnh.haunting.v1").
+type HauntingPrefs = { soundEnabled: boolean; setSoundEnabled: (on: boolean) => void };
+```
+
+Timing constants (all in ms unless noted):
+
+| Constant | Value | Used for |
+|---|---|---|
+| `MOMENT_MS` | 800 | Card transformation duration |
+| `DEVELOP_MS` | 600 | Photograph development duration |
+| `DEVELOP_STEP_MS` | 70 | Per-card stagger step |
+| `DEVELOP_MAX_INDEX` | 8 | Stagger cap (index ≥ 8 shares the same delay) |
+| `WINDOW_FLICKER_MS` | 600 | One window flicker duration |
+| `WINDOW_SPAN_MS` | 1700 | Span across which all window delays are spread |
+| `WINDOW_TOTAL_BUDGET_MS` | 2500 | Hard upper bound: last flicker must end before this |
+| `SEAL_MS` | 400 | Wax-seal stamp animation duration |
+| `SEAL_HOLD_MS` | 2000 | How long the seal remains after stamping |
+| `MAX_CUE_GAIN` | 0.15 | Ceiling gain for any sound cue |
+| `MAX_CUE_S` | 2 | Ceiling duration (seconds) for any sound cue |
 
 ## Modules
 - `src/domain/haunting/moments.ts` (pure):

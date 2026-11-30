@@ -30,7 +30,9 @@ describe("haversineKm (Haunted map Req 5.1)", () => {
   it("Property 4b: satisfies the triangle inequality", () => {
     fc.assert(
       fc.property(arbPoint, arbPoint, arbPoint, (a, b, c) => {
-        expect(haversineKm(a, c)).toBeLessThanOrEqual(haversineKm(a, b) + haversineKm(b, c) + 1e-6);
+        // Floating-point slack for near-antipodal points: 1 m absolute plus a relative term.
+        const ab = haversineKm(a, b), bc = haversineKm(b, c);
+        expect(haversineKm(a, c)).toBeLessThanOrEqual(ab + bc + 1e-3 + (ab + bc) * 1e-12);
       }),
     );
   });

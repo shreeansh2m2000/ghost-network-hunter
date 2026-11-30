@@ -6,12 +6,16 @@ import { Button } from "../../components/ui/Button";
 import { CandleIcon, GhostIcon, MaskIcon } from "../../components/ui/icons";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { CandlelightHighlight } from "../haunting/CandlelightHighlight";
+import { REGION_SAMPLES } from "../../fixtures/regions";
+import { useRegion } from "../regions/region";
+import { enterDemo } from "../demo/demo-session";
 
 export function Landing() {
-  const loadSample = useStore((s) => s.loadSample);
   const setOnboarded = useStore((s) => s.setOnboarded);
   const hasHunt = useStore((s) => s.order.length > 0);
   const reduce = useReducedMotion();
+  const region = useRegion();
+  const us = region.id === "US";
 
   return (
     <div aria-labelledby="hero-title" className="relative">
@@ -41,16 +45,31 @@ export function Landing() {
             >
               <CandleIcon className="size-4 text-night" /> {hasHunt ? "Continue your hunt" : "Start a hunt"}
             </Button>
-            <Button
-              variant="secondary"
-              className="!border-smoke/50 !text-parchment hover:!bg-white/5"
-              onClick={() => {
-                loadSample();
-                navigate("hunt");
-              }}
-            >
-              Try the sample hunt
-            </Button>
+            {us ? (
+              <Button
+                variant="secondary"
+                className="!border-smoke/50 !text-parchment hover:!bg-white/5"
+                onClick={() => {
+                  enterDemo("US");
+                  navigate("hunt");
+                }}
+              >
+                Try the sample hunt
+              </Button>
+            ) : (
+              REGION_SAMPLES[region.id] && (
+                <Button
+                  variant="secondary"
+                  className="!border-smoke/50 !text-parchment hover:!bg-white/5"
+                  onClick={() => {
+                    enterDemo(region.id);
+                    navigate("hunt");
+                  }}
+                >
+                  {region.id === "OTHER" ? "Try the sample hunt (Germany)" : `Try the ${region.label} sample hunt`}
+                </Button>
+              )
+            )}
           </div>
           <p className="mt-4 text-sm text-smoke">
             Free. No account. Everything stays on this device. This is information, not legal advice.
@@ -105,9 +124,17 @@ export function Landing() {
         </h2>
         <ol className="mt-5 grid gap-5 md:grid-cols-3">
           {[
-            { icon: <CandleIcon className="size-7 text-ink" />, t: "Summon", d: "Look up clinicians in the official federal NPI Registry: the same people your plan lists." },
+            {
+              icon: <CandleIcon className="size-7 text-ink" />,
+              t: "Summon",
+              d: us ? "Look up clinicians in the official federal NPI Registry: the same people your plan lists." : `Add doctors, clinics and hospitals from your ${region.directoryTerm}, by hand or from a screenshot.`,
+            },
             { icon: <GhostIcon className="size-7 text-ink" />, t: "Hunt", d: "Call each one and tap what happened. Dead numbers become Ghosts; full practices become Phantoms." },
-            { icon: <MaskIcon className="size-7 text-ink" />, t: "Exorcise", d: "Get your ghost rate and letters that use your rights under the No Surprises Act." },
+            {
+              icon: <MaskIcon className="size-7 text-ink" />,
+              t: "Exorcise",
+              d: us ? "Get your ghost rate and letters that use your rights under the No Surprises Act." : "Get your ghost rate, a complaint letter built from your call log, and a plain evidence log.",
+            },
           ].map((s, i) => (
             <li key={s.t} className="sheet p-5">
               <div className="flex items-center gap-3">

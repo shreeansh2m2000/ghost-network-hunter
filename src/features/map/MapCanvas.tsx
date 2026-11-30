@@ -18,6 +18,8 @@ type Props = {
   originLabel?: string;
   selectRequest: SelectRequest;
   renderPopup: (npi: string) => ReactNode;
+  /** Where to look when there are no points (outside the US). */
+  defaultView?: { center: [number, number]; zoom: number };
 };
 
 const CLUSTER_RADIUS_PX = 40;
@@ -44,7 +46,7 @@ function boundsOf(points: LatLng[]): Bounds | null {
 const spread = (points: LatLng[]) =>
   points.length > 1 && points.some((p) => Math.abs(p.lat - points[0]!.lat) > SPREAD_EPS || Math.abs(p.lng - points[0]!.lng) > SPREAD_EPS);
 
-export function MapCanvas({ items, origin, originLabel = "You", selectRequest, renderPopup }: Props) {
+export function MapCanvas({ items, origin, originLabel = "You", selectRequest, renderPopup, defaultView }: Props) {
   const reduce = useReducedMotion() ?? false;
   const wrapRef = useRef<HTMLDivElement>(null);
   const mapElRef = useRef<HTMLDivElement>(null);
@@ -84,6 +86,7 @@ export function MapCanvas({ items, origin, originLabel = "You", selectRequest, r
           container: mapElRef.current,
           bounds: boundsOf(itemsRef.current.map((i) => i.at)),
           reduceMotion: reduce,
+          view: defaultView,
         });
         if (cancelled) {
           created.map.remove();

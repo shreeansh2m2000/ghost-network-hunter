@@ -5,6 +5,7 @@ import type { PlanType } from "../../domain/types";
 import { useStore } from "../../lib/store";
 import { Sheet } from "../../components/ui/Sheet";
 import { Button } from "../../components/ui/Button";
+import { IntlPlanForm } from "../regions/IntlPlanForm";
 
 const CardScanPanel = lazy(() => import("../intake/CardScanPanel").then((m) => ({ default: m.CardScanPanel })));
 
@@ -18,7 +19,13 @@ export const PLAN_TYPE_LABEL: Record<PlanType, string> = {
 
 const STATES = [...US_STATES].sort();
 
+/** The plan form for the active region. The US form below is unchanged; other regions use their own. */
 export function PlanForm({ compact = false }: { compact?: boolean }) {
+  const region = useStore((s) => s.region ?? "US");
+  return region === "US" ? <UsPlanForm compact={compact} /> : <IntlPlanForm compact={compact} />;
+}
+
+function UsPlanForm({ compact = false }: { compact?: boolean }) {
   const planName = useStore((s) => s.planName);
   const planType = useStore((s) => s.planType);
   const stateCode = useStore((s) => s.stateCode);
