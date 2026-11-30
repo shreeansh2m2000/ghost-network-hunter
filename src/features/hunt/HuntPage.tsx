@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { PhoneCall, Trash2, Undo2, ChevronDown } from "lucide-react";
 import { OUTCOME_LABEL, STATUS_LABEL, STATUS_MEANING } from "../../domain/status";
@@ -11,6 +11,9 @@ import { PageTitle, Sheet } from "../../components/ui/Sheet";
 import { StatusBadge, StatusIcon } from "../../components/ui/StatusBadge";
 import { ProviderSummary } from "../summon/SummonPage";
 import { PlanForm } from "./PlanForm";
+import { MOMENT_MS, transitionFor, verdictAnnouncement, type TransitionKind } from "../../domain/haunting/moments";
+import { CardMoment } from "../haunting/CardMoment";
+import { playVerdict } from "../haunting/sound";
 
 const FILTERS: (Status | "all")[] = ["all", "uncalled", "haunting", "alive", "ghost", "phantom", "imposter"];
 
@@ -20,6 +23,27 @@ export function HuntPage() {
   const [undo, setUndo] = useState<{ npi: string; id: string; label: string } | null>(null);
   const deleteAttempt = useStore((s) => s.deleteAttempt);
   const isSample = useStore((s) => s.isSample);
+  const [announcement, setAnnouncement] = useState("");
+  const seen = useRef<Map<string, Status> | null>(null);
+  const justLogged = useRef<Set<string>>(new Set());
+
+  // Announce every verdict change in plain words, and play its sound when the user just logged the call.
+  // Lives at page level so the announcement survives a filter hiding the card.
+  useEffect(() => {
+    const prev = seen.current;
+    const next = new Map<string, Status>();
+    const said: string[] = [];
+    for (const e of list) {
+      next.set(e.provider.npi, e.status);
+      const before = prev?.get(e.provider.npi);
+      if (before === undefined || before === e.status) continue;
+      said.push(verdictAnnouncement(e.provider.name, e.status));
+      if (justLogged.current.has(e.provider.npi) && transitionFor(before, e.status) !== "none") playVerdict(e.status);
+    }
+    seen.current = next;
+    justLogged.current.clear();
+    if (said.length) setAnnouncement(said.join(" "));
+  }, [list]);
 
   useEffect(() => {
     if (!undo) return;
@@ -78,11 +102,22 @@ export function HuntPage() {
 
           <ul className="mt-5 grid gap-6 lg:grid-cols-2">
             {shown.map((e) => (
-              <HuntCard key={e.provider.npi} entry={e} onLogged={(id, label) => setUndo({ npi: e.provider.npi, id, label })} />
+              <HuntCard
+                key={e.provider.npi}
+                entry={e}
+                onLogged={(id, label) => {
+                  justLogged.current.add(e.provider.npi);
+                  setUndo({ npi: e.provider.npi, id, label });
+                }}
+              />
             ))}
           </ul>
         </>
       )}
+
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
 
       {undo && (
         <div role="status" className="fixed inset-x-3 bottom-20 z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-sm bg-parchment px-4 py-3 text-ink shadow-2xl sm:bottom-6">
@@ -122,6 +157,18 @@ function HuntCard({ entry, onLogged }: { entry: EntryWithStatus; onLogged: (atte
   const [confirmRemove, setConfirmRemove] = useState(false);
   const reduce = useReducedMotion();
   const headingId = `hunt-${p.npi}`;
+  const [moment, setMoment] = useState<{ kind: TransitionKind; n: number } | null>(null);
+  const prevStatus = useRef(status);
+
+  // Play the costume change once, when the derived status moves to a new verdict.
+  useEffect(() => {
+    const kind = transitionFor(prevStatus.current, status);
+    prevStatus.current = status;
+    if (kind === "none" || reduce) return;
+    setMoment((m) => ({ kind, n: (m?.n ?? 0) + 1 }));
+    const t = setTimeout(() => setMoment(null), MOMENT_MS + 100);
+    return () => clearTimeout(t);
+  }, [status, reduce]);
 
   const record = (o: Outcome) => {
     const a = log(p.npi, o, note);
@@ -133,8 +180,16 @@ function HuntCard({ entry, onLogged }: { entry: EntryWithStatus; onLogged: (atte
   };
 
   return (
-    <motion.li layout={!reduce} transition={{ duration: 0.3 }} aria-labelledby={headingId} className={`costume costume-${status} sheet`}>
+    <motion.li
+      layout={!reduce}
+      transition={{ duration: 0.3 }}
+      aria-labelledby={headingId}
+      data-moment={moment?.kind}
+      style={{ "--moment-ms": `${MOMENT_MS}ms` } as CSSProperties}
+      className={`costume costume-${status} sheet`}
+    >
       <div className="costume-body p-5 pb-3">
+        {moment && <CardMoment key={moment.n} kind={moment.kind} />}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div id={headingId}>
             <ProviderSummary p={p} />

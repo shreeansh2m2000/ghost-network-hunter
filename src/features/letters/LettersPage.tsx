@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, useReducedMotion } from "framer-motion";
 import { Copy, Download, Printer, Check, ExternalLink } from "lucide-react";
 import { buildLetter, NSA_HELP_DESK } from "../../domain/letters/builders";
 import { LETTER_SHORT, LETTER_TITLE, lettersForPlan, type LetterContext, type LetterKind } from "../../domain/letters/context";
@@ -10,6 +11,8 @@ import { Button } from "../../components/ui/Button";
 import { Disclaimer } from "../../components/ui/Disclaimer";
 import { PageTitle, Sheet } from "../../components/ui/Sheet";
 import { PlanForm } from "../hunt/PlanForm";
+import { SEAL_HOLD_MS, sealAnimationPhases } from "../../domain/haunting/moments";
+import { WaxSeal } from "../haunting/WaxSeal";
 
 const NAIC_URL = "https://content.naic.org/state-insurance-departments";
 
@@ -59,6 +62,14 @@ function LetterWorkbench({ kinds }: { kinds: LetterKind[] }) {
   const [shownStatus, setShownStatus] = useState("In-network, accepting new patients");
   const [providerNpi, setProviderNpi] = useState("");
   const [copied, setCopied] = useState(false);
+  const [seal, setSeal] = useState(0);
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    if (!seal) return;
+    const t = setTimeout(() => setSeal(0), sealAnimationPhases(true).duration + SEAL_HOLD_MS);
+    return () => clearTimeout(t);
+  }, [seal]);
 
   const evidence = useMemo(
     () => list.filter((e) => GHOST_TYPES.includes(e.status)).map((e) => ({ provider: e.provider, status: e.status, attempts: e.attempts })),
@@ -84,9 +95,18 @@ function LetterWorkbench({ kinds }: { kinds: LetterKind[] }) {
   const isError = letter.startsWith("ERROR:");
 
   const copy = async () => {
-    await navigator.clipboard.writeText(letter);
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(letter);
+      ok = true;
+    } catch {
+      ok = false;
+    }
+    if (!ok) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+    // The seal is the ceremony; the "Copied" label is the message. Skipped under reduced motion.
+    if (sealAnimationPhases(ok).show && !reduce) setSeal((n) => n + 1);
   };
 
   return (
@@ -176,7 +196,8 @@ function LetterWorkbench({ kinds }: { kinds: LetterKind[] }) {
         <h2 id="preview-title" className="sr-only">
           Letter preview
         </h2>
-        <div className="sheet !bg-white p-6 sm:p-10">
+        {/* Extra bottom padding reserves the seal's corner, so it never covers letter text or the buttons. */}
+        <div className="sheet !bg-white p-6 pb-24 sm:p-10 sm:pb-24">
           {isError ? (
             <div role="status" className="text-ink">
               <p className="font-display text-xl">One more detail before the letter appears</p>
@@ -185,6 +206,7 @@ function LetterWorkbench({ kinds }: { kinds: LetterKind[] }) {
           ) : (
             <pre className="max-w-[68ch] whitespace-pre-wrap font-display text-[15px] leading-relaxed text-ink">{letter}</pre>
           )}
+          <AnimatePresence>{seal > 0 && <WaxSeal key={seal} className="no-print absolute bottom-3 right-4 size-20" />}</AnimatePresence>
         </div>
         <div className="no-print mt-4 flex flex-wrap gap-2">
           <Button variant="candle" onClick={() => void copy()} disabled={isError}>

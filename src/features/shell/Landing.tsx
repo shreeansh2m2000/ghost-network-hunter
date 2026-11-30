@@ -5,6 +5,7 @@ import { navigate } from "../../lib/router";
 import { Button } from "../../components/ui/Button";
 import { CandleIcon, GhostIcon, MaskIcon } from "../../components/ui/icons";
 import { StatusBadge } from "../../components/ui/StatusBadge";
+import { CandlelightHighlight } from "../haunting/CandlelightHighlight";
 
 export function Landing() {
   const loadSample = useStore((s) => s.loadSample);
@@ -13,7 +14,8 @@ export function Landing() {
   const reduce = useReducedMotion();
 
   return (
-    <div aria-labelledby="hero-title">
+    <div aria-labelledby="hero-title" className="relative">
+      <CandlelightHighlight />
       <section className="grid items-center gap-10 py-6 lg:grid-cols-2">
         <div>
           <p className="font-display italic text-candle">Some listings in your insurance directory are ghosts.</p>
@@ -57,7 +59,7 @@ export function Landing() {
 
         <div className="relative mx-auto h-[27rem] w-full max-w-sm" aria-hidden>
           <motion.div
-            className="sheet costume costume-alive absolute left-2 top-2 w-64 rotate-[-4deg] p-4"
+            className="sheet costume costume-alive !absolute left-2 top-2 w-64 rotate-[-4deg] p-4"
             initial={reduce ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
@@ -69,7 +71,7 @@ export function Landing() {
             </div>
           </motion.div>
           <motion.div
-            className="sheet costume costume-ghost absolute right-0 top-[8.5rem] z-10 w-64 rotate-[3deg]"
+            className="sheet costume costume-ghost !absolute right-0 top-[8.5rem] z-10 w-64 rotate-[3deg]"
             initial={reduce ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.15 }}
@@ -83,7 +85,7 @@ export function Landing() {
             </div>
           </motion.div>
           <motion.div
-            className="sheet costume costume-imposter absolute bottom-0 left-4 z-20 w-64 rotate-[-1deg] p-4"
+            className="sheet costume costume-imposter !absolute bottom-0 left-4 z-20 w-64 rotate-[-1deg] p-4"
             initial={reduce ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.3 }}
