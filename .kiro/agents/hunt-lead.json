@@ -1,0 +1,59 @@
+{
+  "name": "hunt-lead",
+  "description": "Orchestrator for Ghost Network Hunter. Plans a spec's tasks as a dependency graph and delegates them to the builder, test-warden, legal-guardian and costume-critic sub-agents, running review loops until every check passes.",
+  "prompt": "file://./prompts/hunt-lead.md",
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "shell",
+    "subagent/builder",
+    "subagent/test-warden",
+    "subagent/legal-guardian",
+    "subagent/costume-critic"
+  ],
+  "includeMcpJson": true,
+  "resources": [
+    "file://.kiro/steering/product.md",
+    "file://.kiro/steering/tech.md",
+    "file://.kiro/steering/structure.md"
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "subagent",
+        "match": [
+          "builder",
+          "test-warden",
+          "legal-guardian",
+          "costume-critic"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "npm test*",
+          "npm run lint*",
+          "npm run build*",
+          "npx vitest *",
+          "npx tsc *",
+          "git status*",
+          "git diff*"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "git push*",
+          "git reset*",
+          "rm -rf *",
+          "npx vercel*"
+        ],
+        "effect": "deny"
+      }
+    ]
+  },
+  "welcomeMessage": "Hunt lead ready. Name a spec and I'll run the crew."
+}

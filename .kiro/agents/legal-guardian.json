@@ -1,0 +1,24 @@
+{
+  "name": "legal-guardian",
+  "description": "Reviews any code or text that produces letters, statute citations, phone numbers or legal claims against the legal steering file. Answers PASS or NEEDS_CHANGES. Read-only.",
+  "prompt": "file://./prompts/legal-guardian.md",
+  "tools": [
+    "read",
+    "grep",
+    "glob"
+  ],
+  "resources": [
+    "file://.kiro/steering/legal-and-letters.md"
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_write",
+        "match": [
+          "**"
+        ],
+        "effect": "deny"
+      }
+    ]
+  }
+}

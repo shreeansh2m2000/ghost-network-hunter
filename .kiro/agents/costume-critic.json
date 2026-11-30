@@ -1,0 +1,26 @@
+{
+  "name": "costume-critic",
+  "description": "Costume Contest + accessibility reviewer for UI changes (.tsx/.css): every spooky effect must carry meaning, controls stay legible, WCAG 2.2 AA. Answers PASS or NEEDS_CHANGES. Read-only.",
+  "prompt": "file://./prompts/costume-critic.md",
+  "tools": [
+    "read",
+    "grep",
+    "glob"
+  ],
+  "resources": [
+    "file://.kiro/steering/design-system.md",
+    "file://.kiro/steering/accessibility.md",
+    "skill://web-design-guidelines"
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_write",
+        "match": [
+          "**"
+        ],
+        "effect": "deny"
+      }
+    ]
+  }
+}

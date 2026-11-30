@@ -1,0 +1,70 @@
+{
+  "name": "builder",
+  "description": "Implements Ghost Network Hunter spec tasks in TypeScript with Vitest + fast-check tests, reusing the pure functions in src/domain.",
+  "prompt": "file://./prompts/builder.md",
+  "tools": [
+    "read",
+    "write",
+    "grep",
+    "glob",
+    "shell"
+  ],
+  "includeMcpJson": true,
+  "includePowers": true,
+  "resources": [
+    "file://.kiro/steering/tech.md",
+    "file://.kiro/steering/structure.md"
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_write",
+        "match": [
+          "src/**",
+          "api/**",
+          "mcp/**",
+          "tests/**",
+          "kiro-crew/**",
+          ".kiro/settings/**",
+          "package.json",
+          "package-lock.json",
+          "tsconfig*.json",
+          "vite.config.ts"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "match": [
+          ".private/**",
+          ".env*"
+        ],
+        "effect": "deny"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "npm install*",
+          "npm i *",
+          "npm test*",
+          "npm run *",
+          "npx vitest *",
+          "npx tsc *",
+          "npx tsx *",
+          "node *"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "git push*",
+          "git reset*",
+          "rm -rf *",
+          "npx vercel*"
+        ],
+        "effect": "deny"
+      }
+    ]
+  }
+}

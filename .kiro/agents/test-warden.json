@@ -1,0 +1,35 @@
+{
+  "name": "test-warden",
+  "description": "Runs the Ghost Network Hunter test suite, typecheck and lint, and reports PASS or NEEDS_CHANGES with precise failures. Never edits code.",
+  "prompt": "file://./prompts/test-warden.md",
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "shell"
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "shell",
+        "match": [
+          "npm test*",
+          "npm run lint*",
+          "npm run build*",
+          "npx vitest *",
+          "npx tsc *",
+          "npx tsx *",
+          "node *"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "match": [
+          "**"
+        ],
+        "effect": "deny"
+      }
+    ]
+  }
+}
