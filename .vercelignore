@@ -1,0 +1,11 @@
+# Never upload private notes, media, secrets or local tooling to Vercel
+.private
+.claude
+.env
+.env.*
+node_modules
+dist
+test-results
+playwright-report
+kiro-crew
+docs
