@@ -8,4 +8,4 @@
 - [x] 6. `HauntedHouse` SVG, plus a `windowsFor` property test. _Design: Correctness_
 - [x] 7. Responsive pass (360 px) and keyboard/focus pass. _Req 4.1, 4.3_
 - [x] 8. Accessibility audit: axe (WCAG 2.2 AA) in Playwright, desktop + mobile, with 0 serious violations. _Req 4.4_
-- [ ] 9. Lighthouse run on the deployed URL (target ≥ 95 for accessibility). _Req 4.4_
+- [x] 9. Lighthouse run on the deployed URL (target ≥ 95 for accessibility). _Req 4.4_
